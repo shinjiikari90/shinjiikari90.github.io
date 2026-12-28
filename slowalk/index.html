@@ -107,22 +107,27 @@
 
     <!-- 상단 고정 헤더 (Sticky Header) -->
     <header class="sticky top-0 z-50 safe-top bg-[#060b14]/90 backdrop-blur-md border-b border-slate-800/90">
-        <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <span class="text-2xl animate-fire">💧</span>
-                <div>
-                    <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent">
-                        슬로웤 <span class="text-xs font-medium text-slate-400 tracking-normal">slowalk</span>
-                    </h1>
-                </div>
+        <div class="max-w-md mx-auto px-3 h-14 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 shrink-0 min-w-0">
+                <span class="text-[22px] leading-none animate-fire">💧</span>
+                <h1 class="text-lg font-extrabold tracking-tight whitespace-nowrap bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent">
+                    슬로웤 <span class="hidden min-[400px]:inline text-[11px] font-medium text-slate-400 tracking-normal">slowalk</span>
+                </h1>
             </div>
-            <!-- 탭 전환 버튼 -->
-            <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-700/60">
-                <button id="tabTimerBtn" onclick="switchTab('timer')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white shadow-sm">
-                    타이머
-                </button>
-                <button id="tabHistoryBtn" onclick="switchTab('history')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
-                    기록·예측
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- 탭 전환 버튼 -->
+                <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-700/60">
+                    <button id="tabTimerBtn" onclick="switchTab('timer')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap bg-cyan-600 text-white shadow-sm">
+                        타이머
+                    </button>
+                    <button id="tabHistoryBtn" onclick="switchTab('history')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap text-slate-400 hover:text-white">
+                        기록·예측
+                    </button>
+                </div>
+                <!-- 알림 설정 버튼 (작은 알약, ON이면 강조 + 점) -->
+                <button id="pushMenuBtn" onclick="openPushModal()" aria-label="알림 설정" class="btn-press flex items-center gap-1 px-2 py-1.5 rounded-lg border text-[11px] font-bold whitespace-nowrap transition-colors bg-slate-900 border-slate-700/70 text-slate-300">
+                    <span id="pushMenuDot" class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+                    알림
                 </button>
             </div>
         </div>
@@ -144,62 +149,31 @@
     </div>
 
     <!-- 메인 컨텐츠 영역 -->
-    <main class="flex-1 max-w-md w-full mx-auto px-4 py-5 pb-28 safe-bottom space-y-5">
+    <main class="flex-1 max-w-md w-full mx-auto px-4 pt-3 pb-28 safe-bottom space-y-4">
 
         <!-- [탭 1] 타이머 뷰 -->
-        <section id="timerView" class="space-y-4">
+        <section id="timerView" class="space-y-3">
 
             <!-- 과학적 근거 배너 (그거 아시나요?) -->
-            <div id="scienceBanner" class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-400 space-y-1.5">
-                <p class="text-sm font-extrabold text-emerald-300 flex items-center gap-1.5">
-                    <span class="text-base">🔬</span> 그거 아시나요?
+            <div id="scienceBanner" class="glass-card rounded-2xl px-3.5 py-2.5 border-l-4 border-l-emerald-400 space-y-1">
+                <p class="text-[13px] font-extrabold text-emerald-300 flex items-center gap-1.5 leading-tight">
+                    <span class="text-sm">🔬</span> 그거 아시나요?
                 </p>
-                <p class="text-xs text-slate-200 leading-relaxed">
+                <p class="text-xs text-slate-200 leading-snug">
                     무조건 숨차게 뛰는 것보다 <strong class="text-white font-bold">경사도 있는 중저강도 걷기(최대심박수 약 60%대)</strong>가 체지방 연소 비율을 더 오래 높게 유지하는 데 유리할 때가 많습니다. 강도가 지나치게 높아지면 지방 대신 탄수화물 사용 비중이 커지기 때문입니다.
                 </p>
-                <p class="text-[10px] text-slate-400 leading-relaxed">
+                <p class="text-[10px] text-slate-400 leading-snug">
                     (근거 논문 : Venables, Achten &amp; Jeukendrup, 2004, <em>Journal of Applied Physiology</em>, n=300 · Fatmax 평균 48.3% VO₂max / 61.5% HRmax 발췌 · PMID 15333616)
                 </p>
             </div>
-            
-            <!-- 🔔 아이폰 백그라운드 알림(웹 푸시) 카드 -->
-            <div id="pushCard" class="glass-card rounded-2xl p-4 space-y-3">
-                <div class="flex items-start gap-2.5">
-                    <span class="text-lg leading-none mt-0.5">🔔</span>
-                    <div class="flex-1 min-w-0">
-                        <div class="text-xs font-extrabold text-slate-100 flex items-center gap-1.5 flex-wrap">
-                            <span>백그라운드 알림</span>
-                            <span id="pushBadge" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">알림 ON</span>
-                        </div>
-                        <p id="pushSubText" class="text-[11px] text-slate-400 leading-snug mt-1">구간이 바뀔 때 화면이 꺼져 있어도 아이폰으로 알려드려요.</p>
-                    </div>
-                </div>
-                <div id="pushActions" class="flex gap-2"></div>
-                <p id="pushGuide" class="hidden"></p>
-                <p id="pushScheduleStatus" class="hidden"></p>
-            </div>
-            
-            <!-- 신체 정보 요약 바 (터치해서 수정) -->
-            <div onclick="openProfileModal()" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer btn-press">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-lg">🧍‍♂️</span>
-                    <div class="text-xs">
-                        <span class="text-slate-400">내 스펙: </span>
-                        <span id="specDisplay" class="font-bold text-slate-100">175cm / 74kg</span>
-                    </div>
-                </div>
-                <span class="text-[11px] font-bold text-cyan-300 bg-cyan-500/10 px-2.5 py-1 rounded-lg border border-cyan-500/25">
-                    수정하기
-                </span>
-            </div>
 
             <!-- 현재 구간 & 타이머 메인 카드 -->
-            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-slate-900 to-[#0a1222] border border-cyan-500/20 p-6 shadow-2xl">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-slate-900 to-[#0a1222] border border-cyan-500/20 p-4 shadow-2xl">
                 <!-- 배경 은은한 글로우 (식욕 억제 쿨 블루) -->
                 <div id="phaseGlow" class="absolute -top-20 -right-20 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none transition-colors duration-700"></div>
 
                 <!-- 현재 페이즈 뱃지 -->
-                <div class="flex items-center justify-between mb-4 relative z-10">
+                <div class="flex items-center justify-between mb-2 relative z-10">
                     <div id="phaseBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold">
                         <span id="phaseEmoji">🚶</span>
                         <span id="phaseName">워밍업</span>
@@ -208,52 +182,68 @@
                 </div>
 
                 <!-- 남은 시간 대형 타이머 -->
-                <div class="text-center my-4 relative z-10">
-                    <div class="text-xs font-bold text-slate-400 mb-1 tracking-wider uppercase">남은 시간</div>
-                    <div id="mainTimer" class="text-6xl font-black tracking-tight tabular-nums text-white drop-shadow-md">
+                <div class="text-center my-2 relative z-10">
+                    <div class="text-[11px] font-bold text-slate-400 mb-0.5 tracking-wider uppercase">남은 시간</div>
+                    <div id="mainTimer" class="text-5xl font-black tracking-tight tabular-nums text-white drop-shadow-md leading-none">
                         45:00
                     </div>
-                    <div class="text-xs text-slate-400 mt-2">
+                    <div class="text-[11px] text-slate-400 mt-1.5">
                         진행 시간: <span id="elapsedTime" class="text-slate-200 font-bold tabular-nums">00:00</span> / 45:00
                     </div>
                 </div>
 
                 <!-- 핵심 목표: 경사도 & 속도 -->
-                <div class="grid grid-cols-2 gap-3 my-6 relative z-10">
-                    <div class="bg-slate-950/70 rounded-2xl p-4 border border-slate-800 text-center">
-                        <div class="text-xs font-bold text-slate-400 mb-1 flex items-center justify-center gap-1">
+                <div class="grid grid-cols-2 gap-2.5 my-3 relative z-10">
+                    <div class="bg-slate-950/70 rounded-2xl p-2.5 border border-slate-800 text-center">
+                        <div class="text-[11px] font-bold text-slate-400 mb-0.5 flex items-center justify-center gap-1">
                             <span>⛰️</span> 경사도
                         </div>
                         <div class="flex items-baseline justify-center gap-0.5">
-                            <span id="targetIncline" class="text-4xl font-black text-cyan-400 tabular-nums">3</span>
-                            <span class="text-lg font-bold text-cyan-400/70">%</span>
+                            <span id="targetIncline" class="text-3xl font-black text-cyan-400 tabular-nums leading-tight">3</span>
+                            <span class="text-base font-bold text-cyan-400/70">%</span>
                         </div>
                     </div>
-                    <div class="bg-slate-950/70 rounded-2xl p-4 border border-slate-800 text-center">
-                        <div class="text-xs font-bold text-slate-400 mb-1 flex items-center justify-center gap-1">
+                    <div class="bg-slate-950/70 rounded-2xl p-2.5 border border-slate-800 text-center">
+                        <div class="text-[11px] font-bold text-slate-400 mb-0.5 flex items-center justify-center gap-1">
                             <span>🏃</span> 속도
                         </div>
                         <div class="flex items-baseline justify-center gap-0.5">
-                            <span id="targetSpeed" class="text-4xl font-black text-emerald-400 tabular-nums">4.5</span>
-                            <span class="text-xs font-bold text-emerald-400/70 ml-0.5">km/h</span>
+                            <span id="targetSpeed" class="text-3xl font-black text-emerald-400 tabular-nums leading-tight">4.5</span>
+                            <span class="text-[11px] font-bold text-emerald-400/70 ml-0.5">km/h</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- 현재 구간 팁 -->
-                <div class="bg-slate-800/80 rounded-xl p-3 text-center border border-slate-700/50 relative z-10">
+                <div class="bg-slate-800/80 rounded-xl p-2.5 text-center border border-slate-700/50 relative z-10">
                     <p id="phaseTip" class="text-xs font-medium text-slate-300">
                         가볍게 발목과 고관절을 풀며 시작하세요. 손잡이는 잡지 마세요!
                     </p>
                 </div>
 
                 <!-- 다음 구간 미리보기 -->
-                <div id="nextPhaseBox" class="mt-3 flex items-center justify-between text-xs px-2 text-slate-400 relative z-10">
+                <div id="nextPhaseBox" class="mt-2 flex items-center justify-between text-[11px] px-1 text-slate-400 relative z-10">
                     <span>다음 구간 전환까지</span>
                     <span class="font-bold text-slate-200 tabular-nums">
                         <span id="nextPhaseCountdown">05:00</span> · <span id="nextPhaseTarget" class="text-cyan-300">경사 7% / 4.8km/h</span>
                     </span>
                 </div>
+            </div>
+
+            <!-- 컨트롤 버튼 영역 (타이머 카드 바로 아래 · 첫 화면에 시작하기 노출) -->
+            <div class="flex gap-3">
+                <button id="resetBtn" onclick="resetTimer()" class="btn-press w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700/80 flex flex-col items-center justify-center text-slate-300 hover:bg-slate-800 transition-colors shrink-0">
+                    <span class="text-lg">🔄</span>
+                    <span class="text-[10px] font-bold mt-0.5">초기화</span>
+                </button>
+                <button id="startPauseBtn" onclick="toggleTimer()" class="btn-press flex-1 h-16 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 text-white text-lg font-black transition-all">
+                    <span id="startPauseIcon">▶️</span>
+                    <span id="startPauseText">시작하기</span>
+                </button>
+                <button id="finishEarlyBtn" onclick="saveWorkoutPrompt()" class="btn-press w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700/80 flex flex-col items-center justify-center text-emerald-400 hover:bg-slate-800 transition-colors shrink-0">
+                    <span class="text-lg">💾</span>
+                    <span class="text-[10px] font-bold mt-0.5">기록저장</span>
+                </button>
             </div>
 
             <!-- 실시간 소모 칼로리 & 뼈아픈 조언 카드 -->
@@ -283,22 +273,6 @@
                 </div>
             </div>
 
-            <!-- 컨트롤 버튼 영역 -->
-            <div class="flex gap-3 pt-1">
-                <button id="resetBtn" onclick="resetTimer()" class="btn-press w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700/80 flex flex-col items-center justify-center text-slate-300 hover:bg-slate-800 transition-colors shrink-0">
-                    <span class="text-lg">🔄</span>
-                    <span class="text-[10px] font-bold mt-0.5">초기화</span>
-                </button>
-                <button id="startPauseBtn" onclick="toggleTimer()" class="btn-press flex-1 h-16 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 text-white text-lg font-black transition-all">
-                    <span id="startPauseIcon">▶️</span>
-                    <span id="startPauseText">시작하기</span>
-                </button>
-                <button id="finishEarlyBtn" onclick="saveWorkoutPrompt()" class="btn-press w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700/80 flex flex-col items-center justify-center text-emerald-400 hover:bg-slate-800 transition-colors shrink-0">
-                    <span class="text-lg">💾</span>
-                    <span class="text-[10px] font-bold mt-0.5">기록저장</span>
-                </button>
-            </div>
-
             <!-- 45분 전체 루틴 타임라인 -->
             <div class="glass-card rounded-3xl p-5">
                 <h2 class="text-sm font-extrabold text-slate-200 mb-3 flex items-center gap-1.5">
@@ -313,16 +287,27 @@
 
         <!-- [탭 2] 기록 및 감량 예측 뷰 -->
         <section id="historyView" class="hidden space-y-5">
-            
+
+            <!-- 신체 정보 요약 바 (터치해서 수정 · 기록·예측 탭에만 노출) -->
+            <div onclick="openProfileModal()" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer btn-press">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-lg">🧍‍♂️</span>
+                    <div class="text-xs">
+                        <span class="text-slate-400">내 스펙: </span>
+                        <span id="specDisplay" class="font-bold text-slate-100">175cm / 74kg</span>
+                    </div>
+                </div>
+                <span class="text-[11px] font-bold text-cyan-300 bg-cyan-500/10 px-2.5 py-1 rounded-lg border border-cyan-500/25">
+                    수정하기
+                </span>
+            </div>
+
             <!-- 월간 감량 예측 시뮬레이터 -->
             <div class="rounded-3xl bg-gradient-to-br from-slate-900 to-[#0a1628] border border-cyan-500/25 p-5 shadow-xl space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-base font-extrabold text-white flex items-center gap-1.5">
                         <span>📉</span> 1kg 감량 예측기
                     </h2>
-                    <button onclick="openProfileModal()" class="text-[11px] font-bold text-cyan-300 bg-cyan-500/15 px-2.5 py-1 rounded-lg border border-cyan-500/20">
-                        스펙 수정
-                    </button>
                 </div>
 
                 <p class="text-xs text-slate-300 leading-relaxed">
@@ -439,6 +424,23 @@
             <button onclick="saveProfile()" class="btn-press w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-black text-sm shadow-lg">
                 저장하고 반영하기
             </button>
+        </div>
+    </div>
+
+    <!-- 🔔 백그라운드 알림 설정 모달 (헤더의 ‘알림’ 버튼에서 열림) -->
+    <div id="pushModal" onclick="if(event.target===this) closePushModal()" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-xs p-5 space-y-3 shadow-2xl">
+            <div class="flex items-start justify-between gap-2">
+                <div class="text-sm font-extrabold text-slate-100 flex items-center gap-1.5 flex-wrap">
+                    <span>🔔 백그라운드 알림</span>
+                    <span id="pushBadge" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">알림 ON</span>
+                </div>
+                <button onclick="closePushModal()" aria-label="닫기" class="text-slate-400 hover:text-white text-lg font-bold leading-none px-1 -mt-1">✕</button>
+            </div>
+            <p id="pushSubText" class="text-[11px] text-slate-400 leading-snug">구간이 바뀔 때 화면이 꺼져 있어도 아이폰으로 알려드려요.</p>
+            <div id="pushActions" class="flex gap-2"></div>
+            <p id="pushGuide" class="hidden"></p>
+            <p id="pushScheduleStatus" class="hidden"></p>
         </div>
     </div>
 
@@ -1229,13 +1231,13 @@
             if (tab === 'timer') {
                 timerView.classList.remove('hidden');
                 historyView.classList.add('hidden');
-                timerBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white shadow-sm";
-                historyBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
+                timerBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap bg-cyan-600 text-white shadow-sm";
+                historyBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap text-slate-400 hover:text-white";
             } else {
                 timerView.classList.add('hidden');
                 historyView.classList.remove('hidden');
-                historyBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white shadow-sm";
-                timerBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
+                historyBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap bg-cyan-600 text-white shadow-sm";
+                timerBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap text-slate-400 hover:text-white";
                 renderHistory();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1252,6 +1254,23 @@
 
         function closeProfileModal() {
             const modal = document.getElementById('profileModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 알림 설정 모달 (헤더의 ‘알림’ 버튼)
+        function openPushModal() {
+            const modal = document.getElementById('pushModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderPushUI();
+            if (pushState === 'unknown') refreshPushState();
+        }
+
+        function closePushModal() {
+            const modal = document.getElementById('pushModal');
+            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
@@ -1441,6 +1460,19 @@
         }
 
         function renderPushUI() {
+            // 헤더 ‘알림’ 버튼 상태 표시 (ON: 시안/에메랄드 강조 + 점, 그 외: 슬레이트)
+            const menuBtn = document.getElementById('pushMenuBtn');
+            const menuDot = document.getElementById('pushMenuDot');
+            if (menuBtn && menuDot) {
+                const on = pushState === 'on';
+                menuBtn.className = 'btn-press flex items-center gap-1 px-2 py-1.5 rounded-lg border text-[11px] font-bold whitespace-nowrap transition-colors ' +
+                    (on
+                        ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.18)]'
+                        : 'bg-slate-900 border-slate-700/70 text-slate-300');
+                menuBtn.setAttribute('aria-label', on ? '알림 설정 (켜짐)' : '알림 설정');
+                menuDot.className = 'w-1.5 h-1.5 rounded-full ' +
+                    (on ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]' : 'bg-slate-600');
+            }
             const badge = document.getElementById('pushBadge');
             const subText = document.getElementById('pushSubText');
             const actions = document.getElementById('pushActions');
