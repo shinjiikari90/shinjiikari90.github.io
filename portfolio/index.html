@@ -3,28 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Web Apps · shinjiikari90</title>
-<meta name="description" content="shinjiikari90이 직접 만들고 배포한 웹앱 8개 모음 — 토스 미니앱, 라이프·유틸, 여행 플래너.">
-<meta name="theme-color" content="#060b14">
-<meta property="og:title" content="Web Apps · shinjiikari90">
-<meta property="og:description" content="직접 만들고 운영하는 웹앱 8개. 한눈에 훑고 바로 열어보세요.">
+<title>신지의 개발창고</title>
+<meta name="description" content="일상에서 불편했던 순간들을 직접 만들어 공개합니다. 마음에 드는 앱을 골라 바로 열어보세요.">
+<meta name="theme-color" content="#F7F9FC">
+<meta property="og:title" content="신지의 개발창고">
+<meta property="og:description" content="일상에서 불편했던 순간들을 직접 만들어 공개합니다. 마음에 드는 앱을 골라 바로 열어보세요.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="신지의 개발창고">
+<meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://shinjiikari90.github.io/portfolio/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060b14'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%2367e8f9' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2334d399'/%3E%3C/svg%3E">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="신지의 개발창고">
+<meta name="twitter:description" content="일상에서 불편했던 순간들을 직접 만들어 공개합니다. 마음에 드는 앱을 골라 바로 열어보세요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231D4ED8'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23FFFFFF' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2393C5FD'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://hangeul.pstatic.net" crossorigin>
 <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css">
 <style>
   :root{
-    --bg:#060b14;
-    --surface:#0a1321;
-    --line:rgba(148,197,232,.12);
-    --line-hover:rgba(103,232,249,.38);
-    --text:#e7f1f8;
-    --muted:#8ea6ba;
-    --dim:#5f788c;
-    --cyan:#67e8f9;
-    --cyan-2:#22d3ee;
-    --emerald:#34d399;
+    --bg:#F7F9FC;
+    --surface:#FFFFFF;
+    --line:#E2E8F0;
+    --line-hover:#BFDBFE;
+    --line-soft:#F1F5F9;
+    --text:#0F172A;
+    --body:#475569;
+    --muted:#64748B;
+    --blue:#1D4ED8;
+    --blue-2:#2563EB;
+    --blue-soft:#EFF6FF;
+    --blue-line:#DBEAFE;
+    --teal:#0F766E;
+    --teal-soft:#F0FDFA;
+    --teal-line:#99F6E4;
+    --indigo:#4338CA;
+    --indigo-soft:#EEF2FF;
+    --indigo-line:#C7D2FE;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 12px rgba(15,23,42,.03);
+    --shadow-hover:0 2px 4px rgba(15,23,42,.04),0 12px 24px -12px rgba(29,78,216,.22);
     --font:'NanumSquareNeo','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
     --font-bold:'NanumSquareNeoBold',var(--font);
     --font-xbold:'NanumSquareNeoExtraBold',var(--font);
@@ -51,9 +66,8 @@
     z-index:0;
     pointer-events:none;
     background:
-      radial-gradient(60% 42% at 50% -8%,rgba(34,211,238,.13),transparent 70%),
-      radial-gradient(40% 34% at 88% 8%,rgba(52,211,153,.08),transparent 70%),
-      radial-gradient(46% 36% at 6% 30%,rgba(34,211,238,.04),transparent 70%);
+      radial-gradient(62% 40% at 50% -10%,rgba(37,99,235,.07),transparent 70%),
+      radial-gradient(38% 30% at 92% 4%,rgba(15,118,110,.045),transparent 70%);
   }
   .wrap{
     position:relative;
@@ -66,43 +80,45 @@
 
   /* ── Hero ── */
   .hero{
-    padding:52px 0 0;
+    padding:56px 0 0;
   }
   .eyebrow{
     display:inline-flex;
     align-items:center;
     gap:8px;
     margin:0 0 14px;
+    padding:6px 12px 6px 10px;
+    border:1px solid var(--blue-line);
+    border-radius:999px;
+    background:var(--blue-soft);
     font-family:var(--font-bold);
-    font-size:11.5px;
-    letter-spacing:.18em;
-    color:var(--cyan);
-    text-transform:uppercase;
+    font-size:12px;
+    letter-spacing:-.01em;
+    color:var(--blue);
   }
   .eyebrow .dot{
     width:7px;height:7px;border-radius:50%;
-    background:var(--emerald);
-    box-shadow:0 0 0 4px rgba(52,211,153,.14);
+    background:var(--blue-2);
+    box-shadow:0 0 0 3px rgba(37,99,235,.14);
   }
-  .eyebrow .sep{color:var(--dim);letter-spacing:0}
-  .eyebrow .num{color:var(--muted);letter-spacing:.14em}
   h1{
     margin:0;
     font-family:var(--font-heavy);
     font-weight:800;
-    font-size:clamp(30px,5.4vw,48px);
-    line-height:1.14;
+    font-size:clamp(30px,5.4vw,46px);
+    line-height:1.16;
     letter-spacing:-.03em;
-    color:#f2f9fd;
+    color:var(--text);
   }
   h1 .accent{
-    color:var(--cyan);
-    margin:0 .06em;
+    color:var(--blue);
   }
   .lede{
     margin:14px 0 0;
+    max-width:560px;
     font-size:clamp(14px,1.7vw,16px);
-    color:var(--muted);
+    line-height:1.65;
+    color:var(--body);
     word-break:keep-all;
   }
 
@@ -121,24 +137,25 @@
     padding:9px 15px;
     border:1px solid var(--line);
     border-radius:999px;
-    background:rgba(255,255,255,.025);
-    color:var(--muted);
+    background:var(--surface);
+    color:var(--body);
     font-family:var(--font);
     font-size:13.5px;
     line-height:1;
     letter-spacing:-.01em;
     cursor:pointer;
-    transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+    transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
     -webkit-tap-highlight-color:transparent;
   }
   .filter:hover{
-    color:var(--text);
-    border-color:rgba(103,232,249,.28);
-    background:rgba(103,232,249,.06);
+    color:var(--blue);
+    border-color:var(--line-hover);
+    background:var(--blue-soft);
   }
   .filter:active{transform:scale(.97)}
   .filter:focus-visible{
-    outline:2px solid var(--cyan);
+    outline:2px solid var(--blue-2);
     outline-offset:2px;
   }
   .filter .count{
@@ -147,20 +164,20 @@
     line-height:1;
     padding:3px 6px;
     border-radius:999px;
-    background:rgba(255,255,255,.06);
-    color:var(--dim);
+    background:var(--line-soft);
+    color:var(--muted);
     transition:background .18s ease,color .18s ease;
   }
   .filter.is-active{
-    color:#04121b;
-    background:linear-gradient(135deg,var(--cyan) 0%,var(--emerald) 100%);
-    border-color:transparent;
+    color:#FFFFFF;
+    background:var(--blue);
+    border-color:var(--blue);
     font-family:var(--font-bold);
-    box-shadow:0 8px 22px -10px rgba(34,211,238,.55);
+    box-shadow:0 6px 16px -8px rgba(29,78,216,.55);
   }
   .filter.is-active .count{
-    background:rgba(4,18,27,.16);
-    color:#04121b;
+    background:rgba(255,255,255,.22);
+    color:#FFFFFF;
   }
 
   /* ── Grid & cards ── */
@@ -184,34 +201,22 @@
     padding:19px 18px 16px;
     border:1px solid var(--line);
     border-radius:18px;
-    background:
-      radial-gradient(120% 80% at 0% 0%,rgba(103,232,249,.055),transparent 55%),
-      linear-gradient(180deg,rgba(15,27,45,.92),rgba(8,15,26,.94));
+    background:var(--surface);
+    box-shadow:var(--shadow);
     color:inherit;
     text-decoration:none;
     overflow:hidden;
-    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease;
+    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
     -webkit-tap-highlight-color:transparent;
-  }
-  .card::after{
-    content:"";
-    position:absolute;
-    left:18px;right:18px;top:0;
-    height:1px;
-    background:linear-gradient(90deg,transparent,rgba(103,232,249,.55),transparent);
-    opacity:0;
-    transition:opacity .2s ease;
   }
   .card:hover,
   .card:focus-visible{
-    transform:translateY(-3px);
+    transform:translateY(-2px);
     border-color:var(--line-hover);
-    box-shadow:0 18px 40px -20px rgba(34,211,238,.5);
+    box-shadow:var(--shadow-hover);
   }
-  .card:hover::after,
-  .card:focus-visible::after{opacity:1}
   .card:focus-visible{
-    outline:2px solid var(--cyan);
+    outline:2px solid var(--blue-2);
     outline-offset:2px;
   }
   .card:active{transform:translateY(-1px) scale(.995)}
@@ -232,8 +237,8 @@
     border-radius:13px;
     font-size:23px;
     line-height:1;
-    background:linear-gradient(145deg,rgba(103,232,249,.14),rgba(52,211,153,.08));
-    border:1px solid rgba(103,232,249,.18);
+    background:var(--blue-soft);
+    border:1px solid var(--blue-line);
   }
   .badge{
     flex:none;
@@ -245,21 +250,22 @@
     line-height:1.15;
     letter-spacing:.01em;
     white-space:nowrap;
+    border:1px solid transparent;
   }
   .badge-toss{
-    color:var(--cyan);
-    background:rgba(34,211,238,.10);
-    border:1px solid rgba(34,211,238,.30);
+    color:var(--blue);
+    background:var(--blue-soft);
+    border-color:var(--blue-line);
   }
   .badge-life{
-    color:#6ee7b7;
-    background:rgba(52,211,153,.10);
-    border:1px solid rgba(52,211,153,.28);
+    color:var(--teal);
+    background:var(--teal-soft);
+    border-color:var(--teal-line);
   }
   .badge-travel{
-    color:#9fe8d5;
-    background:rgba(52,211,153,.07);
-    border:1px solid rgba(103,232,249,.24);
+    color:var(--indigo);
+    background:var(--indigo-soft);
+    border-color:var(--indigo-line);
   }
 
   .card-body{display:flex;flex-direction:column;gap:7px}
@@ -274,20 +280,13 @@
     font-size:17.5px;
     line-height:1.3;
     letter-spacing:-.02em;
-    color:#f0f7fc;
-  }
-  .slug{
-    font-family:var(--mono);
-    font-size:11.5px;
-    font-weight:400;
-    letter-spacing:0;
-    color:var(--dim);
+    color:var(--text);
   }
   .desc{
     margin:0;
     font-size:13.5px;
     line-height:1.62;
-    color:var(--muted);
+    color:var(--body);
     word-break:keep-all;
     overflow-wrap:anywhere;
   }
@@ -295,33 +294,34 @@
   .card-foot{
     margin-top:auto;
     padding-top:13px;
-    border-top:1px solid rgba(148,197,232,.09);
+    border-top:1px solid var(--line-soft);
     display:flex;
     align-items:center;
-    justify-content:space-between;
+    justify-content:flex-end;
     gap:10px;
-  }
-  .url{
-    font-family:var(--mono);
-    font-size:11.5px;
-    color:var(--dim);
-    letter-spacing:0;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
   }
   .open{
     flex:none;
     display:inline-flex;
     align-items:center;
     gap:4px;
+    padding:6px 11px;
+    border:1px solid var(--blue-line);
+    border-radius:9px;
+    background:var(--blue-soft);
     font-family:var(--font-bold);
     font-size:12.5px;
-    color:var(--cyan);
-    transition:gap .18s ease,color .18s ease;
+    line-height:1.1;
+    color:var(--blue);
+    transition:background .18s ease,color .18s ease,border-color .18s ease,gap .18s ease;
   }
   .card:hover .open,
-  .card:focus-visible .open{gap:7px;color:#a5f3fc}
+  .card:focus-visible .open{
+    gap:7px;
+    background:var(--blue-2);
+    border-color:var(--blue-2);
+    color:#FFFFFF;
+  }
 
   @keyframes rise{
     from{opacity:0;transform:translateY(10px)}
@@ -331,31 +331,48 @@
   /* ── Footer ── */
   .foot{
     margin-top:44px;
-    padding:26px 0 34px;
-    border-top:1px solid rgba(148,197,232,.09);
+    padding:24px 0 34px;
+    border-top:1px solid var(--line);
     display:flex;
+    align-items:center;
     justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    color:var(--muted);
+    font-size:12.5px;
   }
-  .foot a{
+  .foot .maker{
     display:inline-flex;
     align-items:center;
     gap:7px;
-    padding:8px 14px;
-    border-radius:999px;
+    font-family:var(--font-bold);
+    color:var(--body);
+  }
+  .foot .maker::before{
+    content:"";
+    width:6px;height:6px;border-radius:50%;
+    background:var(--blue-2);
+  }
+  .foot .sep{color:var(--line)}
+  .foot a{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:5px 9px;
+    border-radius:8px;
     border:1px solid transparent;
     color:var(--muted);
-    font-family:var(--font-bold);
-    font-size:12.5px;
+    font-family:var(--mono);
+    font-size:11.5px;
     text-decoration:none;
     transition:color .18s ease,border-color .18s ease,background .18s ease;
   }
   .foot a:hover{
-    color:var(--text);
-    border-color:var(--line);
-    background:rgba(255,255,255,.03);
+    color:var(--blue);
+    border-color:var(--line-hover);
+    background:var(--blue-soft);
   }
-  .foot a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-  .foot .gh{color:var(--dim);font-family:var(--mono);font-weight:400;font-size:11.5px}
+  .foot a:focus-visible{outline:2px solid var(--blue-2);outline-offset:2px}
 
   .sr-only{
     position:absolute;
@@ -370,7 +387,7 @@
   @media (max-width:599px){
     .wrap{padding:0 16px}
     .hero{padding-top:38px}
-    .eyebrow{margin-bottom:12px;font-size:11px}
+    .eyebrow{margin-bottom:12px;font-size:11px;padding:5px 10px 5px 8px}
     .lede{margin-top:11px}
     .filters{margin:22px 0 16px;gap:6px}
     .filter{padding:7px 10px;font-size:12px;gap:5px}
@@ -379,8 +396,8 @@
     .foot{margin-top:30px;padding:20px 0 28px}
   }
   @media (hover:none){
-    .card:hover{transform:none;box-shadow:none;border-color:var(--line)}
-    .card:hover::after{opacity:0}
+    .card:hover{transform:none;box-shadow:var(--shadow);border-color:var(--line)}
+    .card:hover .open{gap:4px;background:var(--blue-soft);border-color:var(--blue-line);color:var(--blue)}
     .card:active{border-color:var(--line-hover);transform:scale(.99)}
   }
   @media (prefers-reduced-motion:reduce){
@@ -393,9 +410,9 @@
 
 <main class="wrap">
   <header class="hero">
-    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Portfolio <span class="sep">/</span> <span class="num">8 Projects</span></p>
-    <h1>Web Apps <span class="accent">·</span> shinjiikari90</h1>
-    <p class="lede">직접 만들고 운영하는 웹앱 8개. 한눈에 훑고 바로 열어보세요.</p>
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>누구나 바로 써보는 웹앱</p>
+    <h1>신지의 <span class="accent">개발창고</span></h1>
+    <p class="lede">일상에서 불편했던 순간들을 직접 만들어 공개합니다. 마음에 드는 앱을 골라 바로 열어보세요.</p>
   </header>
 
   <nav class="filters" aria-label="카테고리 필터">
@@ -414,12 +431,11 @@
         <span class="badge badge-toss">토스 미니앱</span>
       </div>
       <div class="card-body">
-        <h2 class="name">유루 <span class="slug">uru</span></h2>
+        <h2 class="name">유루</h2>
         <p class="desc">16 MBTI × 4대 TCI 기질, 256조합을 극존칭 팩폭 리포트로 해부하는 성격 테스트.</p>
       </div>
       <div class="card-foot">
-        <span class="url">/uru/</span>
-        <span class="open">열기 <span aria-hidden="true">↗</span></span>
+        <span class="open">바로 열기 <span aria-hidden="true">↗</span></span>
       </div>
     </a>
 
@@ -429,12 +445,11 @@
         <span class="badge badge-life">라이프 · 유틸</span>
       </div>
       <div class="card-body">
-        <h2 class="name">페이잉 <span class="slug">payiing</span></h2>
+        <h2 class="name">페이잉</h2>
         <p class="desc">메가커피·빽다방·우지커피 등 커피·베이커리에서 오늘 가장 저렴한 결제 조합을 한눈에 비교.</p>
       </div>
       <div class="card-foot">
-        <span class="url">/payiing/</span>
-        <span class="open">열기 <span aria-hidden="true">↗</span></span>
+        <span class="open">바로 열기 <span aria-hidden="true">↗</span></span>
       </div>
     </a>
 
@@ -444,12 +459,11 @@
         <span class="badge badge-toss">토스 미니앱</span>
       </div>
       <div class="card-body">
-        <h2 class="name">환율의 신 <span class="slug">exratejudge</span></h2>
+        <h2 class="name">환율의 신</h2>
         <p class="desc">예전 환전 환율과 오늘 환율을 비교해 손익을 두쫀쿠·대방어·플스5로 환산. 토스에선 ‘환율 재판소’로.</p>
       </div>
       <div class="card-foot">
-        <span class="url">/exratejudge/</span>
-        <span class="open">열기 <span aria-hidden="true">↗</span></span>
+        <span class="open">바로 열기 <span aria-hidden="true">↗</span></span>
       </div>
     </a>
 
@@ -459,12 +473,11 @@
         <span class="badge badge-life">PWA · 웹 푸시</span>
       </div>
       <div class="card-body">
-        <h2 class="name">슬로웤 <span class="slug">slowalk</span></h2>
+        <h2 class="name">슬로웤</h2>
         <p class="desc">45분 6구간 인클라인 슬로우워킹 타이머. 기록을 남기고 아이폰 웹 푸시로 알림을 받아요.</p>
       </div>
       <div class="card-foot">
-        <span class="url">/slowalk/</span>
-        <span class="open">열기 <span aria-hidden="true">↗</span></span>
+        <span class="open">바로 열기 <span aria-hidden="true">↗</span></span>
       </div>
     </a>
 
@@ -474,12 +487,11 @@
         <span class="badge badge-life">PWA · iOS 단축어</span>
       </div>
       <div class="card-body">
-        <h2 class="name">Move Bitch <span class="slug">movebitch</span></h2>
+        <h2 class="name">Move Bitch</h2>
         <p class="desc">걸음수·활동 칼로리·물 섭취·일광 노출을 매일 채점하는 DAILY SURVIVAL AUDIT. Apple 건강·단축어 연동.</p>
       </div>
       <div class="card-foot">
-        <span class="url">/movebitch/</span>
-        <span class="open">열기 <span aria-hidden="true">↗</span></span>
+        <span class="open">바로 열기 <span aria-hidden="true">↗</span></span>
       </div>
     </a>
 
@@ -489,12 +501,11 @@
         <span class="badge badge-travel">여행</span>
       </div>
       <div class="card-body">
-        <h2 class="name">아오모리 여행 플래너 &amp; 지도 <span class="slug">aomori3days</span></h2>
+        <h2 class="name">아오모리 여행 플래너 &amp; 지도</h2>
         <p class="desc">아오모리 2박 3일 상세 일정과 스팟 가이드, 인터랙티브 동선 지도, 실시간 운항 정보.</p>
       </div>
       <div class="card-foot">
-        <span class="url">/aomori3days/</span>
-        <span class="open">열기 <span aria-hidden="true">↗</span></span>
+        <span class="open">바로 열기 <span aria-hidden="true">↗</span></span>
       </div>
     </a>
 
@@ -504,12 +515,11 @@
         <span class="badge badge-travel">여행</span>
       </div>
       <div class="card-body">
-        <h2 class="name">밀라노 스마트 여행 지도 <span class="slug">milano3days</span></h2>
+        <h2 class="name">밀라노 스마트 여행 지도</h2>
         <p class="desc">10/24–26 일정을 명소·식당·카페·맥주집 카테고리와 구글맵 연동 지도로 훑는 여행 지도.</p>
       </div>
       <div class="card-foot">
-        <span class="url">/milano3days/</span>
-        <span class="open">열기 <span aria-hidden="true">↗</span></span>
+        <span class="open">바로 열기 <span aria-hidden="true">↗</span></span>
       </div>
     </a>
 
@@ -519,19 +529,20 @@
         <span class="badge badge-travel">여행</span>
       </div>
       <div class="card-body">
-        <h2 class="name">시차적응 마스터 플래너 <span class="slug">jetlagcheck</span></h2>
+        <h2 class="name">시차적응 마스터 플래너</h2>
         <p class="desc">인천→암스테르담→밀라노 유럽 여행의 시차 적응을 시간대별 행동 요령과 체크리스트로 설계.</p>
       </div>
       <div class="card-foot">
-        <span class="url">/jetlagcheck/</span>
-        <span class="open">열기 <span aria-hidden="true">↗</span></span>
+        <span class="open">바로 열기 <span aria-hidden="true">↗</span></span>
       </div>
     </a>
 
   </section>
 
   <footer class="foot">
-    <a href="https://github.com/shinjiikari90" target="_blank" rel="noopener noreferrer">@shinjiikari90 <span class="gh">GitHub ↗</span></a>
+    <span class="maker">만든 사람 · 신지</span>
+    <span class="sep" aria-hidden="true">|</span>
+    <a href="https://github.com/shinjiikari90" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </footer>
 </main>
 
