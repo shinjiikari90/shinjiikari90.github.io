@@ -19,8 +19,6 @@
 <!-- Leaflet 1.9.4 -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<!-- hls.js (실시간 HLS CCTV 재생) -->
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
 <!-- Lucide Icons -->
 <script src="https://unpkg.com/lucide@latest"></script>
 <script>
@@ -129,10 +127,6 @@
         <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400"></i>
         <span class="hidden md:inline" id="lastUpdateText">날씨 갱신</span>
       </button>
-      <button onclick="openApiModal()" title="데이터 출처 · API 연동 설정" class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white px-2.5 sm:px-3.5 py-2 rounded-xl transition text-xs sm:text-sm font-bold shadow-md">
-        <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-        <span class="hidden sm:inline">API 연동</span>
-      </button>
     </div>
   </div>
 
@@ -188,7 +182,7 @@
       </div>
 
       <div class="absolute top-2 left-2 z-[500] bg-slate-900/85 backdrop-blur border border-slate-600 rounded-full px-3 py-1 text-[11px] sm:text-xs font-bold text-slate-200 pointer-events-none">
-        👆 선을 누르면 실시간 날씨 · CCTV
+        👆 선을 누르면 실시간 날씨 확인
       </div>
 
       <!-- 로딩 오버레이 -->
@@ -221,82 +215,6 @@
   </section>
 </main>
 
-<!-- ================= CCTV 모달 ================= -->
-<div id="cctvModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
-  <div class="bg-slate-900 border-2 border-slate-600 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
-    <div class="p-3 sm:p-4 bg-slate-800 flex items-center justify-between border-b border-slate-700 shrink-0">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span id="cctvDot" class="w-3 h-3 rounded-full bg-slate-500 shrink-0"></span>
-          <h3 id="cctvTitle" class="text-base sm:text-xl font-extrabold text-white truncate">실시간 CCTV</h3>
-        </div>
-        <p id="cctvSub" class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">국토교통부 ITS CCTV 화상자료</p>
-      </div>
-      <button onclick="closeCctvModal()" class="p-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white shrink-0 ml-2">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-    </div>
-    <div id="cctvBody" class="p-3 sm:p-4 overflow-y-auto"></div>
-  </div>
-</div>
-
-<!-- ================= API 연동 · 데이터 출처 모달 ================= -->
-<div id="apiModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
-  <div class="bg-slate-900 border-2 border-slate-600 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
-    <div class="p-3 sm:p-4 bg-slate-800 flex items-center justify-between border-b border-slate-700 shrink-0">
-      <h3 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
-        <i data-lucide="database" class="w-5 h-5 text-blue-400"></i>데이터 출처 · API 연동
-      </h3>
-      <button onclick="closeApiModal()" class="p-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-    </div>
-    <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-slate-200 text-xs sm:text-sm leading-relaxed">
-
-      <div class="bg-slate-800 rounded-2xl p-3.5 border border-slate-700 space-y-2">
-        <div class="font-extrabold text-sky-300 text-sm">이 앱이 쓰는 실제 데이터</div>
-        <div><b class="text-white">1. 상습 결빙구간</b> — 행정안전부 「상습 결빙구간」 2026-12-21 파일데이터 (공공데이터포털 15067396) 원본 3,505구간 중 <b class="text-white">고속국도 198 + 국도 474 = 672구간</b>만 수록. 앱에 번들된 <code class="text-[11px] text-emerald-300">data/freezing-zones.json</code>.</div>
-        <div><b class="text-white">2. 실시간 날씨</b> — Open-Meteo 현재값 (API 키 없음·CORS 허용). 구간 중간 좌표의 기온·체감·습도·강수·적설·풍속을 실시간 조회.</div>
-        <div><b class="text-white">3. CCTV</b> — 국토교통부 ITS 국가교통정보센터 「CCTV 화상자료」 (<code class="text-[11px] text-emerald-300">openapi.its.go.kr:9443/cctvInfo</code>). 고속도로·국도만 제공.</div>
-        <div class="text-slate-400 text-[11px]">※ 결빙 등급은 노면 온도 센서 실측이 아니라 위 날씨 + 상습 결빙구간 지정 여부로 계산한 <b>추정치</b>입니다. 가짜 수치·가짜 특보는 쓰지 않습니다.</div>
-      </div>
-
-      <div class="bg-slate-800 rounded-2xl p-3.5 border border-slate-700 space-y-3">
-        <div class="font-extrabold text-sky-300 text-sm">ITS CCTV API 설정</div>
-        <label class="block">
-          <span class="text-[11px] text-slate-400 font-bold">ITS API 키</span>
-          <input id="itsKeyInput" type="text" autocomplete="off" spellcheck="false" placeholder="test"
-                 class="mt-1 w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-sky-400">
-        </label>
-        <label class="block">
-          <span class="text-[11px] text-slate-400 font-bold">CCTV 프록시 URL (선택)</span>
-          <input id="proxyInput" type="url" autocomplete="off" spellcheck="false" placeholder="https://내-프록시.workers.dev/"
-                 class="mt-1 w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-sky-400">
-        </label>
-        <div class="text-[11px] text-slate-400 leading-relaxed">
-          프록시는 <code class="text-emerald-300">[프록시 URL]?url=&lt;원본 ITS URL 인코딩&gt;</code> 형식으로 호출합니다.
-          비워 두면 브라우저가 ITS로 직접 요청합니다.
-        </div>
-        <div class="flex gap-2">
-          <button onclick="saveApiSettings()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm">저장</button>
-          <button onclick="resetApiSettings()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">기본값</button>
-        </div>
-      </div>
-
-      <div class="bg-amber-950/40 rounded-2xl p-3.5 border border-amber-600/50 space-y-1.5 text-[11px] text-amber-100 leading-relaxed">
-        <div class="font-extrabold text-amber-300 text-xs">CCTV API의 알려진 제약 (2026-12-28 확인)</div>
-        <div>· <b>CORS 미지원</b> — ITS 응답에 <code>Access-Control-Allow-Origin</code> 헤더가 없어 브라우저 직접 호출은 대개 차단됩니다.</div>
-        <div>· <b>해외·데이터센터 IP 차단</b> — 2026-11 공개 사례에서 Vercel 서울·AWS 서울·GitHub Actions 모두 443·9443 시간 초과, 가정 회선에서는 정상 동작했습니다. Cloudflare Worker 프록시도 같은 이유로 거절될 수 있습니다(미검증).</div>
-        <div>· <b>데모 키 test</b> — 공개 예시 키로 2026-07 기준 동작 보고가 있으나, 이 앱을 만든 검증 환경은 9443 포트가 막혀 있어 실호출을 확인하지 못했습니다.</div>
-        <div>· 개인 키 발급: <a class="underline text-amber-200" href="https://www.its.go.kr/opendata/opendataList?service=cctv" target="_blank" rel="noopener">its.go.kr 오픈데이터 &gt; CCTV 화상자료</a> (영업일 3~5일)</div>
-        <div>· 프록시 템플릿: <code>worker/worker.js</code> (Cloudflare Worker, 배포 전 상태)</div>
-      </div>
-
-      <button onclick="closeApiModal()" class="w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">닫기</button>
-    </div>
-  </div>
-</div>
-
 <!-- 토스트 -->
 <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-5 z-[70] hidden max-w-[92vw] px-4 py-2.5 rounded-2xl bg-slate-800/95 border border-slate-500 text-white text-xs sm:text-sm font-bold shadow-2xl text-center"></div>
 
@@ -305,15 +223,13 @@
    블랙아이스 지도 v2 — 실데이터 버전
    - 행정안전부 상습 결빙구간 중 고속국도·국도 672건 (2026-12-21 파일데이터, data/freezing-zones.json)
    - Open-Meteo 현재 날씨 (실시간, 구간별·지역별)
-   - 국토교통부 ITS CCTV 화상자료 API (hls.js)
-   가짜 수치/가짜 특보/가짜 속도 없음.
+   - 실시간 CCTV는 국가교통정보센터(ITS) 공식 교통지도로 연결
    ===================================================================== */
 
 const DATA_URL = './data/freezing-zones.json';
-const ITS_ENDPOINT = 'https://openapi.its.go.kr:9443/cctvInfo';
 const OPEN_METEO = 'https://api.open-meteo.com/v1/forecast';
-const LS_KEY_ITS = 'blackice.itsKey';
-const LS_KEY_PROXY = 'blackice.proxyUrl';
+/* 국가교통정보센터 공식 교통지도(CCTV) — 2026-12-28 브라우저 확인 (map.do는 '페이지 없음'으로 연결됨) */
+const ITS_MAP_URL = 'https://www.its.go.kr/map/cctv';
 
 const CATS = ['전체', '고속국도', '국도'];
 const CAT_COLOR = { '고속국도': '#ef4444', '국도': '#f59e0b' };
@@ -392,8 +308,6 @@ let selWeather = { status: 'idle', data: null, risk: null, error: null, key: nul
 let meta = {};
 let mapReady = false;
 
-const cctv = { state: 'idle', radius: 10, cams: [], total: 0, playing: 0, hls: null, error: '', code: '', usedType: null };
-
 /* ===================== 유틸 ===================== */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtT = t => (typeof t === 'number' && isFinite(t)) ? t.toFixed(1) : '--';
@@ -415,21 +329,6 @@ function toast(msg, ms = 3200) {
   t.classList.remove('hidden');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.add('hidden'), ms);
-}
-
-function showModal(id) {
-  const m = document.getElementById(id);
-  m.classList.remove('hidden'); m.classList.add('flex');
-  document.body.style.overflow = 'hidden';
-}
-function hideModal(id) {
-  const m = document.getElementById(id);
-  m.classList.add('hidden'); m.classList.remove('flex');
-  document.body.style.overflow = '';
-}
-function anyModalOpen() {
-  const a = document.getElementById('cctvModal'), b = document.getElementById('apiModal');
-  return !a.classList.contains('hidden') || !b.classList.contains('hidden');
 }
 
 /* ===================== 데이터 준비 ===================== */
@@ -472,7 +371,7 @@ function buildLayers() {
       renderer, color: CAT_COLOR[s.cat], weight: CAT_WEIGHT[s.cat], opacity: LINE_OPACITY, interactive: true,
       bubblingMouseEvents: false
     });
-    line.on('click', () => selectSegment(s.i, { fly: false }));
+    line.on('click', () => selectSegment(s.i));
     line.on('mouseover', () => { map.getContainer().style.cursor = 'pointer'; });
     line.on('mouseout', () => { map.getContainer().style.cursor = ''; });
     line.on('add', () => { s.onMap = true; });
@@ -494,8 +393,8 @@ function initMap() {
 
   L.control.zoom({ position: 'topright' }).addTo(map);
 
-  // 베이스맵: Esri World Dark/Light Gray Canvas (API 키 불필요)
-  // ※ CartoDB dark_all 은 2026-12 현재 "API KEY REQUIRED" 대체 타일을 반환해 사용하지 않음
+  // 베이스맵: Esri World Dark/Light Gray Canvas (키 발급 없이 쓰는 공개 타일)
+  // ※ CartoDB dark_all 은 2026-12 현재 키 필요 안내 타일을 반환해 사용하지 않음
   const esriAttr = 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
   const esriUrl = name => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${name}/MapServer/tile/{z}/{y}/{x}`;
   tileDark = L.tileLayer(esriUrl('World_Dark_Gray_Base'), { maxZoom: 19, maxNativeZoom: 16, attribution: esriAttr });
@@ -618,7 +517,7 @@ function renderList() {
 function loadMoreList() { listLimit += 60; renderList(); }
 
 function selectFromList(i) {
-  selectSegment(i, { fly: true });
+  selectSegment(i, { pan: true });
 }
 
 /* ===================== 선택 · 상세 ===================== */
@@ -633,7 +532,7 @@ function placeSelMarker(s, fillColor) {
   selMarker.bindTooltip(s.name, { direction: 'top', offset: [0, -8], className: 'sel-tip' });
 }
 
-function selectSegment(i, { fly = false } = {}) {
+function selectSegment(i, { pan = false } = {}) {
   if (!segs[i]) return;
   if (selectedIdx >= 0 && selectedIdx !== i) layers[selectedIdx].setStyle(baseStyle(selectedIdx));
   selectedIdx = i;
@@ -641,7 +540,7 @@ function selectSegment(i, { fly = false } = {}) {
   layers[i].setStyle({ color: '#ffffff', weight: 8, opacity: 1 });
   if (typeof layers[i].bringToFront === 'function') layers[i].bringToFront();
   placeSelMarker(s, null);
-  if (fly) map.flyTo(s.mid, Math.min(Math.max(map.getZoom(), 13), 15), { duration: 0.8 });
+  if (pan) map.panTo(s.mid, { animate: true });
   renderList();
   fetchSegmentWeather(s);
 }
@@ -764,14 +663,11 @@ function renderDetail() {
     </div>
     <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1 font-mono break-all">${coordLine}</div>`;
 
-  const cctvBtn = `
-    <button onclick="openCctvModal()" class="w-full mt-3 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.98] text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg shadow-blue-900/40 transition">
-      <i data-lucide="video" class="w-5 h-5"></i>주변 실시간 CCTV 보기
-    </button>
-    <div class="flex items-center justify-between gap-2 mt-2 text-[11px] text-slate-400">
-      <span class="truncate">ITS CCTV는 고속도로·국도만 제공</span>
-      <a href="https://www.its.go.kr/map/cctv" target="_blank" rel="noopener" class="shrink-0 underline hover:text-sky-300">ITS 교통지도에서 보기 ↗</a>
-    </div>`;
+  const itsBtn = `
+    <a href="${ITS_MAP_URL}" target="_blank" rel="noopener" class="w-full mt-3 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.98] text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg shadow-blue-900/40 transition">
+      <i data-lucide="map" class="w-5 h-5"></i>ITS 실시간 교통지도·CCTV 보기 ↗
+    </a>
+    <div class="mt-2 text-[11px] text-slate-400 leading-relaxed">고속도로·국도 실시간 CCTV는 국가교통정보센터(ITS) 공식 지도에서 바로 확인하실 수 있어요.</div>`;
 
   let riskBadge, tempBox, weatherBlock, noteBlock;
 
@@ -854,7 +750,7 @@ function renderDetail() {
     ${weatherBlock}
     ${noteBlock}
     ${metaBlock}
-    ${cctvBtn}
+    ${itsBtn}
   `;
   lucide.createIcons();
 }
@@ -868,12 +764,12 @@ function renderDetailEmpty() {
       <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-slate-700 text-slate-200"><i data-lucide="map-pin" class="w-4 h-4"></i>구간을 선택하세요</span>
     </div>
     <h2 class="text-xl sm:text-2xl font-extrabold text-white">전국 고속도로·국도 상습 결빙구간 ${total}곳</h2>
-    <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">지도의 색상 선을 누르거나 검색·목록에서 구간을 고르면, 그 지점의 <b class="text-sky-300">실시간 Open-Meteo 날씨</b>로 결빙 위험을 추정하고 <b class="text-sky-300">주변 ITS CCTV</b>를 찾아 드립니다.</p>
+    <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">지도의 색상 선을 누르거나 검색·목록에서 구간을 고르면, 그 지점의 <b class="text-sky-300">실시간 Open-Meteo 날씨</b>로 결빙 위험을 추정해 드립니다.</p>
     <ul class="mt-3 space-y-1 text-xs text-slate-300 leading-relaxed">
       <li>• 데이터: 행정안전부 「상습 결빙구간」 ${esc(meta.version || '2026-12-21')} 기준 (공공데이터포털 15067396)</li>
       <li>• ${total}구간 · ${regions}개 시군구 · 고속국도 ${c['고속국도']} / 국도 ${c['국도']}</li>
       <li>• 선 색상: <span class="text-red-400 font-bold">고속국도</span> · <span class="text-amber-400 font-bold">국도</span></li>
-      <li>• 모든 수치는 실제 응답만 표시합니다 — 가짜 속도·가짜 특보·가짜 온도 변화 없음</li>
+      <li>• 결빙 위험 등급은 Open-Meteo 실시간 공기 기온·습도·강수·적설로 계산한 추정치이며, 노면 온도 센서 실측값이 아닙니다.</li>
     </ul>`;
 }
 
@@ -956,367 +852,6 @@ function locateMe() {
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 
-/* ===================== ITS CCTV ===================== */
-function getItsKey() { return (localStorage.getItem(LS_KEY_ITS) || 'test').trim() || 'test'; }
-function getProxyUrl() { return (localStorage.getItem(LS_KEY_PROXY) || '').trim(); }
-
-function buildItsUrl(type, cctvType, bbox) {
-  const p = new URLSearchParams({
-    apiKey: getItsKey(), type, cctvType: String(cctvType),
-    minX: bbox.minLng.toFixed(6), maxX: bbox.maxLng.toFixed(6),
-    minY: bbox.minLat.toFixed(6), maxY: bbox.maxLat.toFixed(6),
-    getType: 'json'
-  });
-  return `${ITS_ENDPOINT}?${p.toString()}`;
-}
-
-function proxied(url) {
-  const proxy = getProxyUrl();
-  if (!proxy) return url;
-  if (/\?url=$/.test(proxy)) return proxy + encodeURIComponent(url);
-  return proxy + (proxy.includes('?') ? '&' : '?') + 'url=' + encodeURIComponent(url);
-}
-
-async function fetchItsJson(url) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 10000);
-  try {
-    const res = await fetch(url, { signal: ctrl.signal, headers: { 'Accept': 'application/json' } });
-    const text = await res.text();
-    let json = null;
-    try { json = JSON.parse(text); } catch (_) { /* JSON 아님 */ }
-    return { status: res.status, ok: res.ok, json, text };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function parseItsResponse(json) {
-  if (!json || typeof json !== 'object') return { result: 'unknown', cams: [], code: '', msg: '' };
-  const header = json.header || {};
-  const code = String(header.resultCode != null ? header.resultCode : (json.resultCode != null ? json.resultCode : ''));
-  const msg = String(header.resultMsg || json.resultMsg || json.message || '');
-  const resp = json.response || json;
-  let data = resp.data != null ? resp.data : null;
-  if (data && !Array.isArray(data)) data = Object.keys(data).length ? [data] : [];
-  const cams = (data || []).map(d => ({
-    name: String(d.cctvname || '').trim(),
-    url: String(d.cctvurl || '').trim(),
-    x: parseFloat(d.coordx), y: parseFloat(d.coordy),
-    format: String(d.cctvformat || (String(d.cctvurl || '').includes('.m3u8') ? 'HLS' : '')),
-    type: d.cctvtype
-  })).filter(c => c.name && c.url && isFinite(c.x) && isFinite(c.y));
-
-  if (cams.length) return { result: 'ok', cams, code, msg, count: resp.datacount };
-  if (code === '4005' || msg.includes('인증키')) return { result: 'key', cams: [], code: code || '4005', msg };
-  if (code === '4001') return { result: 'limit', cams: [], code, msg };
-  if (code === '4002') return { result: 'param', cams: [], code, msg };
-  if (code && code !== '0' && code !== '200' && code !== 'SUCCESS') return { result: 'unknown', cams: [], code, msg };
-  return { result: 'empty', cams: [], code, msg };
-}
-
-function openCctvModal() {
-  if (selectedIdx < 0) { toast('먼저 지도에서 상습 결빙구간을 선택해 주세요'); return; }
-  const s = segs[selectedIdx];
-  document.getElementById('cctvTitle').textContent = `${s.name} 주변 실시간 CCTV`;
-  document.getElementById('cctvSub').textContent = `기준점 ${s.mid[0].toFixed(4)}, ${s.mid[1].toFixed(4)} · 국토교통부 ITS CCTV 화상자료`;
-  document.getElementById('cctvDot').className = 'w-3 h-3 rounded-full bg-slate-500 shrink-0';
-  showModal('cctvModal');
-  loadCctv(10);
-}
-
-function closeCctvModal() {
-  const v = document.getElementById('cctvVideo');
-  if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {} }
-  if (cctv.hls) { try { cctv.hls.destroy(); } catch (_) {} cctv.hls = null; }
-  cctv.state = 'idle';
-  hideModal('cctvModal');
-  if (!anyModalOpen()) document.body.style.overflow = '';
-}
-
-async function loadCctv(radiusKm) {
-  const s = segs[selectedIdx];
-  if (!s) return;
-  if (cctv.hls) { try { cctv.hls.destroy(); } catch (_) {} cctv.hls = null; }
-  cctv.state = 'loading'; cctv.radius = radiusKm; cctv.cams = []; cctv.total = 0; cctv.error = ''; cctv.code = ''; cctv.usedType = null; cctv.playing = 0;
-  renderCctvModal();
-
-  const lat = s.mid[0], lng = s.mid[1];
-  const dLat = radiusKm / 111;
-  const dLng = radiusKm / (111 * Math.cos(lat * Math.PI / 180));
-  const bbox = {
-    minLng: Math.max(124.0, lng - dLng), maxLng: Math.min(132.0, lng + dLng),
-    minLat: Math.max(33.0, lat - dLat), maxLat: Math.min(39.5, lat + dLat)
-  };
-
-  const results = [];
-  let anySuccess = false, keyError = null, lastError = '', networkFail = false, httpStatus = null;
-
-  for (const cctvType of [4, 1]) { // 4 = HLS(HTTPS), 1 = HLS(HTTP)
-    let gotCams = false;
-    for (const type of ['ex', 'its']) {
-      try {
-        const target = buildItsUrl(type, cctvType, bbox);
-        const r = await fetchItsJson(proxied(target));
-        if (r.status === 401 || r.status === 403) { keyError = `HTTP ${r.status}`; continue; }
-        const parsed = parseItsResponse(r.json);
-        if (parsed.result === 'key') { keyError = `${parsed.code} ${parsed.msg}`.trim(); continue; }
-        if (parsed.result === 'ok') { anySuccess = true; gotCams = true; results.push(...parsed.cams.map(c => Object.assign({ source: type }, c))); }
-        else if (parsed.result === 'empty') { anySuccess = true; }
-        else if (parsed.result === 'limit') { lastError = 'ITS 사용량 제한 초과 (resultCode 4001)'; }
-        else if (parsed.result === 'param') { lastError = `ITS 파라미터 오류 (resultCode 4002, cctvType=${cctvType})`; }
-        else {
-          httpStatus = r.status;
-          lastError = r.ok
-            ? `ITS 오류 응답 (${parsed.code || '?'} ${parsed.msg || ''})`.trim()
-            : `HTTP ${r.status}`;
-        }
-      } catch (e) {
-        networkFail = true;
-        lastError = e.name === 'AbortError' ? 'timeout' : ('network: ' + (e.message || 'Failed to fetch'));
-        break;
-      }
-    }
-    if (gotCams) { cctv.usedType = cctvType; break; }
-    if (networkFail) break;
-  }
-
-  if (results.length) {
-    const uniq = new Map();
-    results.forEach(c => { if (!uniq.has(c.url)) uniq.set(c.url, c); });
-    const cams = [...uniq.values()].map(c => Object.assign({}, c, { dist: haversine(lat, lng, c.y, c.x) }));
-    cams.sort((a, b) => a.dist - b.dist);
-    cctv.cams = cams.slice(0, 15);
-    cctv.total = cams.length;
-    cctv.state = 'ok';
-    cctv.playing = 0;
-    renderCctvModal();
-    playCctv(0);
-    return;
-  }
-
-  if (keyError) { cctv.state = 'key'; cctv.error = keyError; }
-  else if (anySuccess) { cctv.state = 'empty'; }
-  else if (lastError === 'timeout') { cctv.state = 'timeout'; }
-  else if (networkFail) { cctv.state = 'network'; cctv.error = lastError; }
-  else { cctv.state = 'error'; cctv.error = lastError || '알 수 없는 오류'; cctv.code = httpStatus || ''; }
-  renderCctvModal();
-}
-
-function renderCctvModal() {
-  const body = document.getElementById('cctvBody');
-  const dot = document.getElementById('cctvDot');
-  const s = segs[selectedIdx];
-  const proxyOn = !!getProxyUrl();
-  const keyTxt = getItsKey() === 'test' ? '데모 키 test' : '개인 키';
-
-  if (cctv.state === 'loading') {
-    dot.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0 animate-pulse';
-    body.innerHTML = `
-      <div class="flex flex-col items-center justify-center gap-3 py-10 text-center">
-        <i data-lucide="loader-circle" class="w-9 h-9 text-sky-400 spin"></i>
-        <p class="text-sm sm:text-base font-extrabold text-white">반경 ${cctv.radius}km 안의 ITS CCTV를 찾는 중…</p>
-        <p class="text-[11px] text-slate-400 leading-relaxed">${proxyOn ? '프록시' : 'ITS 직접 요청'} · ${keyTxt} · type=ex(고속도로)+its(국도) · cctvType=4(HTTPS HLS)</p>
-      </div>`;
-    lucide.createIcons();
-    return;
-  }
-
-  if (cctv.state === 'ok') {
-    dot.className = 'w-3 h-3 rounded-full bg-red-500 shrink-0 animate-pulse';
-    body.innerHTML = `
-      <div class="relative rounded-2xl overflow-hidden bg-black aspect-video border border-slate-700">
-        <video id="cctvVideo" class="w-full h-full object-contain bg-black" controls playsinline muted autoplay></video>
-        <div id="cctvOverlay" class="absolute top-2 left-2 bg-black/70 px-2.5 py-1 rounded-lg text-[11px] font-mono text-emerald-400 border border-emerald-500/40 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-slate-400 inline-block" id="cctvOverlayDot"></span><span id="cctvOverlayText">연결 중…</span>
-        </div>
-      </div>
-      <div id="cctvStatusLine" class="text-[11px] sm:text-xs text-slate-400 mt-2 leading-relaxed"></div>
-      <div id="cctvList" class="mt-3 space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
-      <div class="mt-3 flex flex-wrap items-center gap-2 justify-between">
-        <span class="text-[11px] text-slate-500">${cctv.total}대 중 가까운 15대 · 반경 ${cctv.radius}km · cctvType=${cctv.usedType} · ${proxyOn ? '프록시 경유' : '직접 요청'}</span>
-        <div class="flex gap-2">
-          <button onclick="loadCctv(${cctv.radius})" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">목록 새로고침</button>
-          <button onclick="closeCctvModal()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">닫기</button>
-        </div>
-      </div>`;
-    renderCctvList();
-    lucide.createIcons();
-    return;
-  }
-
-  // 오류/빈 결과 상태
-  dot.className = 'w-3 h-3 rounded-full bg-slate-500 shrink-0';
-  let title = '', desc = '', showSettings = false, showWiden = false;
-
-  if (cctv.state === 'network') {
-    title = 'ITS CCTV API에 연결하지 못했습니다';
-    desc = `브라우저에서 <code>openapi.its.go.kr:9443</code> 요청이 실패했습니다 (${esc(cctv.error || 'Failed to fetch')}).<br><br>
-      흔한 원인은 두 가지입니다.<br>
-      <b>① CORS</b> — ITS CCTV API는 <code>Access-Control-Allow-Origin</code> 헤더를 보내지 않아 다른 사이트에서의 직접 호출이 막힙니다.<br>
-      <b>② 해외·데이터센터 IP 차단</b> — ITS는 데이터센터/해외 IP를 거절하는 것으로 알려져 있습니다(2026-11 사례).<br><br>
-      → <b>프록시</b>가 필요합니다. "API 연동"에서 프록시 URL을 입력하거나, 아래 ITS 공식 교통지도에서 직접 확인하세요.`;
-    showSettings = true;
-  } else if (cctv.state === 'key') {
-    title = 'ITS 인증키 오류 (resultCode 4005)';
-    desc = `키가 거부되었습니다 (${esc(cctv.error || '')}).<br>데모 키 <b>test</b>가 더 이상 동작하지 않거나, 개인 키 입력이 틀렸을 수 있습니다.
-      <a class="underline text-sky-300" href="https://www.its.go.kr/opendata/opendataList?service=cctv" target="_blank" rel="noopener">its.go.kr</a>에서 키를 발급(영업일 3~5일)해 "API 연동"에 입력해 주세요.`;
-    showSettings = true;
-  } else if (cctv.state === 'empty') {
-    title = `반경 ${cctv.radius}km 안에 ITS CCTV가 없습니다`;
-    desc = `ITS CCTV는 <b>고속도로·국도</b>만 제공합니다. 이 지점 반경 ${cctv.radius}km 안에 등록된 카메라가 없습니다.<br>반경을 넓혀 다시 찾아보거나 ITS 공식 교통지도에서 확인하세요.`;
-    showWiden = true;
-  } else if (cctv.state === 'timeout') {
-    title = 'ITS 응답 시간 초과 (10초)';
-    desc = `ITS 서버가 10초 안에 응답하지 않았습니다.<br>이 네트워크가 <b>9443 포트</b>를 막고 있거나, ITS가 <b>해외·데이터센터 IP</b>를 차단했을 수 있습니다.<br>"API 연동"에서 프록시를 설정하거나, 아래 ITS 공식 교통지도에서 직접 확인하세요.`;
-    showSettings = true;
-  } else {
-    title = 'CCTV를 불러오지 못했습니다';
-    desc = esc(cctv.error || '알 수 없는 오류') + (cctv.code ? ` (HTTP ${esc(String(cctv.code))})` : '');
-    showSettings = true;
-  }
-
-  body.innerHTML = `
-    <div class="text-center py-6 px-2">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800 border border-slate-600 flex items-center justify-center mb-3">
-        <i data-lucide="${cctv.state === 'empty' ? 'camera-off' : 'wifi-off'}" class="w-7 h-7 text-slate-300"></i>
-      </div>
-      <h4 class="text-base sm:text-lg font-extrabold text-white">${title}</h4>
-      <div class="text-xs sm:text-sm text-slate-300 leading-relaxed mt-2 max-w-lg mx-auto text-left bg-slate-800/70 border border-slate-700 rounded-2xl p-3">${desc}</div>
-      <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
-        ${cctv.state === 'empty' ? '' : `<button onclick="loadCctv(${cctv.radius})" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">다시 시도</button>`}
-        ${showWiden ? `<button onclick="loadCctv(${Math.min(cctv.radius * 2, 60)})" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">반경 ${Math.min(cctv.radius * 2, 60)}km로 다시 찾기</button>` : ''}
-        ${showSettings ? `<button onclick="openApiFromCctv()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">API 연동 설정</button>` : ''}
-        <a href="https://www.its.go.kr/map/cctv" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">ITS 공식 교통지도에서 보기 ↗</a>
-      </div>
-      <div class="text-[11px] text-slate-500 mt-4 leading-relaxed">
-        요청: <code class="text-slate-400 break-all">${esc(cctv.state === 'network' || cctv.state === 'key' ? (getProxyUrl() ? '프록시 ' + getProxyUrl() : ITS_ENDPOINT) : 'ITS cctvInfo')}</code>
-        ${proxyOn ? ' · 프록시 경유' : ' · 직접 요청'} · ${keyTxt}
-      </div>
-    </div>`;
-  lucide.createIcons();
-}
-
-function openApiFromCctv() {
-  closeCctvModal();
-  openApiModal();
-}
-
-function renderCctvList() {
-  const box = document.getElementById('cctvList');
-  if (!box) return;
-  box.innerHTML = cctv.cams.map((c, i) => {
-    const active = i === cctv.playing;
-    const dist = c.dist < 1 ? Math.round(c.dist * 1000) + 'm' : c.dist.toFixed(1) + 'km';
-    return `<button data-cam="${i}" onclick="playCctv(${i})"
-      class="w-full text-left px-3 py-2 rounded-xl border-2 flex items-center justify-between gap-2 transition ${active ? 'bg-slate-700 border-white' : 'bg-slate-800/70 border-slate-700 hover:bg-slate-700/70'}">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${active ? 'bg-red-500' : 'bg-slate-500'}"></span>
-        <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-extrabold text-white truncate">${esc(c.name)}</div>
-          <div class="text-[10px] text-slate-400 truncate">${c.source === 'ex' ? '고속도로' : '국도'} · ${esc(c.format || 'HLS')} · ${c.y.toFixed(4)}, ${c.x.toFixed(4)}</div>
-        </div>
-      </div>
-      <div class="text-[11px] font-bold text-slate-300 shrink-0">${dist}</div>
-    </button>`;
-  }).join('');
-}
-
-function setCctvOverlay(kind, text) {
-  const dot = document.getElementById('cctvOverlayDot');
-  const txt = document.getElementById('cctvOverlayText');
-  const line = document.getElementById('cctvStatusLine');
-  if (txt) txt.textContent = text;
-  if (dot) dot.className = 'w-2 h-2 rounded-full inline-block ' + (kind === 'ok' ? 'bg-red-500 animate-pulse' : kind === 'err' ? 'bg-amber-400' : 'bg-slate-400 animate-pulse');
-  if (line) line.textContent = text;
-}
-
-function playCctv(idx) {
-  const cam = cctv.cams[idx];
-  if (!cam) return;
-  cctv.playing = idx;
-  document.querySelectorAll('#cctvList [data-cam]').forEach(b => {
-    const on = Number(b.dataset.cam) === idx;
-    b.className = 'w-full text-left px-3 py-2 rounded-xl border-2 flex items-center justify-between gap-2 transition ' + (on ? 'bg-slate-700 border-white' : 'bg-slate-800/70 border-slate-700 hover:bg-slate-700/70');
-    const dot = b.querySelector('span');
-    if (dot) dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (on ? 'bg-red-500' : 'bg-slate-500');
-  });
-
-  const video = document.getElementById('cctvVideo');
-  if (!video) return;
-  if (cctv.hls) { try { cctv.hls.destroy(); } catch (_) {} cctv.hls = null; }
-
-  let url = cam.url;
-  let note = '';
-  if (location.protocol === 'https:' && /^http:\/\//i.test(url)) {
-    url = url.replace(/^http:\/\//i, 'https://');
-    note = ' (HTTP 주소를 HTTPS로 바꿔 시도)';
-  }
-  setCctvOverlay('load', '스트림 연결 중… ' + cam.name + note);
-
-  if (window.Hls && Hls.isSupported()) {
-    const hls = new Hls({
-      enableWorker: true,
-      manifestLoadingTimeOut: 8000,
-      manifestLoadingMaxRetry: 1,
-      levelLoadingTimeOut: 8000,
-      fragLoadingTimeOut: 12000
-    });
-    cctv.hls = hls;
-    hls.on(Hls.Events.MANIFEST_PARSED, () => {
-      setCctvOverlay('ok', 'LIVE · ' + cam.name);
-      const p = video.play(); if (p && p.catch) p.catch(() => {});
-    });
-    hls.on(Hls.Events.ERROR, (evt, data) => {
-      if (!data || !data.fatal) return;
-      if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-        setCctvOverlay('err', `스트림 네트워크 오류 (${data.details}) — 주소가 만료됐거나 접근이 막혔습니다`);
-      } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-        setCctvOverlay('load', '미디어 오류 복구 시도 중…');
-        try { hls.recoverMediaError(); } catch (_) {}
-      } else {
-        setCctvOverlay('err', `재생 오류 (${data.details})`);
-      }
-    });
-    hls.loadSource(url);
-    hls.attachMedia(video);
-  } else if (video.canPlayType && video.canPlayType('application/vnd.apple.mpegurl')) {
-    video.src = url;
-    video.addEventListener('loadedmetadata', () => setCctvOverlay('ok', 'LIVE · ' + cam.name), { once: true });
-    video.addEventListener('error', () => setCctvOverlay('err', '브라우저 HLS 재생 실패 — 주소가 만료됐거나 접근이 막혔습니다'), { once: true });
-    const p = video.play(); if (p && p.catch) p.catch(() => {});
-  } else {
-    setCctvOverlay('err', '이 브라우저는 HLS 재생을 지원하지 않습니다');
-  }
-}
-
-/* ===================== 설정 모달 ===================== */
-function openApiModal() {
-  document.getElementById('itsKeyInput').value = getItsKey();
-  document.getElementById('proxyInput').value = getProxyUrl();
-  showModal('apiModal');
-  lucide.createIcons();
-}
-function closeApiModal() {
-  hideModal('apiModal');
-  if (!anyModalOpen()) document.body.style.overflow = '';
-}
-function saveApiSettings() {
-  const key = document.getElementById('itsKeyInput').value.trim() || 'test';
-  const proxy = document.getElementById('proxyInput').value.trim();
-  localStorage.setItem(LS_KEY_ITS, key);
-  localStorage.setItem(LS_KEY_PROXY, proxy);
-  toast('저장했습니다 · ITS 키: ' + (key === 'test' ? '데모 키 test' : '개인 키') + ' · 프록시: ' + (proxy ? '사용' : '없음'));
-  closeApiModal();
-}
-function resetApiSettings() {
-  localStorage.removeItem(LS_KEY_ITS);
-  localStorage.removeItem(LS_KEY_PROXY);
-  document.getElementById('itsKeyInput').value = 'test';
-  document.getElementById('proxyInput').value = '';
-  toast('기본값(데모 키 test, 프록시 없음)으로 되돌렸습니다');
-}
-
 /* ===================== 이벤트 바인딩 · 시작 ===================== */
 function bindUi() {
   const input = document.getElementById('searchInput');
@@ -1333,12 +868,6 @@ function bindUi() {
       clearTimeout(timer);
       query = input.value;
       applyFilters({ fit: true });
-    }
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      if (!document.getElementById('cctvModal').classList.contains('hidden')) closeCctvModal();
-      else if (!document.getElementById('apiModal').classList.contains('hidden')) closeApiModal();
     }
   });
   window.addEventListener('resize', () => { if (map) setTimeout(() => map.invalidateSize(), 50); });
