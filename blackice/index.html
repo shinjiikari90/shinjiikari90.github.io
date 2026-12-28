@@ -235,11 +235,6 @@
   </section>
 </main>
 
-<!-- 맨 위로 (스크롤을 내렸을 때만 표시) -->
-<button id="toTopBtn" onclick="scrollToTop()" aria-label="맨 위로 이동" class="hidden fixed right-4 bottom-5 z-[60] items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-slate-800/95 hover:bg-slate-700 border border-slate-500 text-white text-xs font-bold shadow-2xl active:scale-95 transition">
-  <i data-lucide="arrow-up" class="w-4 h-4 text-sky-300"></i>맨 위로
-</button>
-
 <!-- 토스트 -->
 <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-5 z-[70] hidden max-w-[92vw] px-4 py-2.5 rounded-2xl bg-slate-800/95 border border-slate-500 text-white text-xs sm:text-sm font-bold shadow-2xl text-center"></div>
 
@@ -608,6 +603,9 @@ function renderList() {
   if (listLimit > LIST_STEP) {
     actions.push(`<button onclick="collapseList()" class="w-full py-2.5 rounded-2xl bg-slate-900/50 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold text-xs">접기</button>`);
   }
+  if (filteredIdx.length > 8) {
+    actions.push(`<button onclick="scrollToTop()" class="w-full py-2.5 rounded-2xl bg-transparent hover:bg-slate-700/60 border border-slate-700/70 text-slate-300 font-bold text-xs">↑ 맨 위로</button>`);
+  }
   const more = actions.length ? `<div class="flex flex-col gap-2 pt-1">${actions.join('')}</div>` : '';
   box.innerHTML = html + more;
 }
@@ -622,14 +620,6 @@ function collapseList() {
 }
 
 function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
-
-function updateToTopBtn() {
-  const btn = document.getElementById('toTopBtn');
-  if (!btn) return;
-  const show = window.scrollY > 500;
-  btn.classList.toggle('hidden', !show);
-  btn.classList.toggle('flex', show);
-}
 
 function selectFromList(i) {
   selectSegment(i, { pan: true });
@@ -987,8 +977,6 @@ function bindUi() {
     }
   });
   window.addEventListener('resize', () => { if (map) setTimeout(() => map.invalidateSize(), 50); });
-  window.addEventListener('scroll', updateToTopBtn, { passive: true });
-  updateToTopBtn();
 }
 
 function showMapError(msg) {
