@@ -7,10 +7,20 @@
 <title>블랙아이스 지도 — 행정안전부 상습 결빙구간 실데이터</title>
 <meta name="description" content="행정안전부 672개 고속도로·국도 상습 결빙구간과 실시간 기온으로 확인하는 겨울철 도로 결빙 지도">
 <meta property="og:type" content="website">
-<meta property="og:title" content="블랙아이스 지도">
-<meta property="og:description" content="행정안전부 672개 고속도로·국도 상습 결빙구간과 실시간 기온으로 확인하는 겨울철 도로 결빙 지도">
+<meta property="og:title" content="블랙아이스 지도 · 고속도로·국도 실시간 결빙 위험">
+<meta property="og:description" content="행정안전부 672개 고속도로·국도 상습 결빙구간과 실시간 기상으로 확인하는 겨울철 결빙 지도 · 네이버지도 CCTV 직결">
 <meta property="og:url" content="https://shinjiikari90.github.io/blackice/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://shinjiikari90.github.io/blackice/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="블랙아이스 지도 — 고속도로·국도 상습 결빙구간 672곳 실시간 결빙 위험 지도">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="블랙아이스 지도 · 고속도로·국도 실시간 결빙 위험">
+<meta name="twitter:description" content="고속도로·국도 상습 결빙구간 672곳 실시간 기상·위험도 및 CCTV 직결">
+<meta name="twitter:image" content="https://shinjiikari90.github.io/blackice/og-image.png">
+
+<!-- Google AdSense (ca-pub-7130313676685602) — Auto Ads 및 사이트 확인 -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7130313676685602" crossorigin="anonymous"></script>
 
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -102,6 +112,11 @@
 
   .cat-btn { transition: all .15s ease; }
   .cat-btn.active { border-color: #ffffff; background: #334155; color: #ffffff; }
+
+  /* 안전운전 가이드 접기/펼치기 */
+  .guide-card > summary::-webkit-details-marker { display: none; }
+  .guide-card > summary .chev { transition: transform .2s ease; }
+  .guide-card[open] > summary .chev { transform: rotate(180deg); }
 
   /* iOS Safari 자동 확대 방지 — 입력 요소 글꼴 16px 이상 (모든 브레이크포인트) */
   #searchInput { font-size: 16px !important; }
@@ -235,6 +250,78 @@
       </div>
       <div id="zoneList" class="space-y-2 lg:pr-1"></div>
     </div>
+  </section>
+
+  <!-- ================= 겨울철 블랙아이스 안전운전 가이드 ================= -->
+  <section class="lg:col-span-12">
+    <details id="guideCard" class="guide-card bg-slate-800/80 rounded-3xl border border-slate-700 shadow-xl overflow-hidden" open>
+      <summary class="cursor-pointer list-none flex items-center gap-2.5 px-4 sm:px-5 py-3.5 hover:bg-slate-700/40 transition select-none">
+        <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shrink-0 shadow-md shadow-sky-500/25">
+          <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-base sm:text-lg font-extrabold text-white leading-tight">겨울철 블랙아이스 안전운전 가이드</span>
+          <span class="block text-[11px] sm:text-xs text-slate-400 font-semibold mt-0.5 truncate">얼음은 검은 아스팔트처럼 보입니다 — 잘 어는 곳 · 위험도 기준 · 운전 요령 · 데이터 출처</span>
+        </span>
+        <i data-lucide="chevron-down" class="chev w-5 h-5 text-slate-400 shrink-0"></i>
+      </summary>
+
+      <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-3.5 sm:pt-4 border-t border-slate-700/70 grid gap-2.5 sm:gap-3 md:grid-cols-2 select-text">
+        <!-- ① 잘 생기는 곳 -->
+        <div class="rounded-2xl bg-slate-900/60 border border-slate-700/70 p-3.5 sm:p-4 flex gap-3">
+          <span class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="map-pin" class="w-4 h-4 text-rose-300"></i>
+          </span>
+          <div class="min-w-0">
+            <h4 class="text-sm font-extrabold text-white mb-1">① 잘 어는 곳 — 교량·터널 출입구·그늘진 커브</h4>
+            <p class="text-[13px] sm:text-sm text-slate-300 leading-relaxed font-medium">블랙아이스는 눈처럼 하얗지 않아 도로가 젖은 것처럼 보이는 얇은 얼음막입니다. 바람이 잘 통하고 해가 덜 드는 <b class="text-slate-100 font-bold">교량·고가도로 위, 터널을 빠져나온 직후, 산 그림자가 지는 커브, 강·계곡을 건너는 구간</b>은 노면 열이 빨리 빠져나가 주변보다 먼저 언습니다. 지도에 표시된 672곳은 행정안전부가 공개한 고속도로·국도 상습 결빙구간입니다.</p>
+          </div>
+        </div>
+        <!-- ② 기상 조건·위험도 추정 기준 -->
+        <div class="rounded-2xl bg-slate-900/60 border border-slate-700/70 p-3.5 sm:p-4 flex gap-3">
+          <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="thermometer-snowflake" class="w-4 h-4 text-amber-300"></i>
+          </span>
+          <div class="min-w-0">
+            <h4 class="text-sm font-extrabold text-white mb-1">② 지도 색깔 — 기상 조건과 위험도 추정 기준</h4>
+            <p class="text-[13px] sm:text-sm text-slate-300 leading-relaxed font-medium">색은 노면 온도 센서 실측값이 아니라 Open-Meteo의 실시간 공기 기온·습도·강수·적설로 계산한 <b class="text-slate-100 font-bold">추정치</b>입니다. 기온 0°C 이하 또는 0~2°C면 2점, 5°C 이하면 1점을 주고, 비·눈이 오면 2점(새로 쌓인 눈은 1점 추가), 습도 85% 이상 1점, 체감 -5°C 이하 1점, 기온 2°C 이하인 밤 1점을 더합니다. 합계 3점 이상이거나 기온이 0°C 이하면 <b class="text-red-300 font-bold">빨강(주의·위험)</b>, 1~2점은 <b class="text-amber-300 font-bold">노랑(요주의)</b>, 0점은 <b class="text-emerald-300 font-bold">초록(양호)</b>, 아직 날씨를 받지 못한 구간은 회색(확인 중)입니다. 기온이 영상 2~3°C여도 교량 위 노면은 얼 수 있으니 초록이라도 방심하지 마세요.</p>
+          </div>
+        </div>
+        <!-- ③ 운전 요령 -->
+        <div class="rounded-2xl bg-slate-900/60 border border-slate-700/70 p-3.5 sm:p-4 flex gap-3">
+          <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="car" class="w-4 h-4 text-sky-300"></i>
+          </span>
+          <div class="min-w-0">
+            <h4 class="text-sm font-extrabold text-white mb-1">③ 빙판을 만났을 때 — 급제동·급조향 금지, 차간거리 2배</h4>
+            <p class="text-[13px] sm:text-sm text-slate-300 leading-relaxed font-medium">빙판 위에서 브레이크를 세게 밟거나 핸들을 급히 꺾는 순간 차가 미끄러집니다. 평소보다 20~30% 천천히 달리고 <b class="text-slate-100 font-bold">차간거리는 2배 이상</b> 확보하세요. 커브는 진입 전에 속도를 충분히 줄여 부드럽게 돌고, ABS가 작동해 페달이 떨리면 발을 떼지 말고 그대로 밟고 계속 제동하세요. 미끄러지기 시작하면 가속 페달에서 발을 떼고 핸들을 침착하게 잡으세요.</p>
+          </div>
+        </div>
+        <!-- ④ 출발 전 확인 습관 -->
+        <div class="rounded-2xl bg-slate-900/60 border border-slate-700/70 p-3.5 sm:p-4 flex gap-3">
+          <span class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="camera" class="w-4 h-4 text-cyan-300"></i>
+          </span>
+          <div class="min-w-0">
+            <h4 class="text-sm font-extrabold text-white mb-1">④ 출발 전 1분 — 도로·CCTV 확인 습관</h4>
+            <p class="text-[13px] sm:text-sm text-slate-300 leading-relaxed font-medium">나서기 전에 이 지도에서 가는 길의 빨간 구간을 먼저 보고, 구간을 선택해 <b class="text-slate-100 font-bold">‘이 구간 CCTV 바로 보기’</b>로 네이버지도 CCTV의 실제 노면을 확인하세요. 한파·대설·도로결빙 특보와 공사·통제 정보도 함께 챙기고, 워셔액은 영하에서도 얼지 않는 제품으로, 타이어 공기압은 평소보다 10% 정도 넉넉히 점검하면 좋습니다.</p>
+          </div>
+        </div>
+        <!-- ⑤ 데이터 출처 및 면책 -->
+        <div class="rounded-2xl bg-slate-900/50 border border-slate-700/70 p-3.5 sm:p-4 flex gap-3 md:col-span-2">
+          <span class="w-8 h-8 rounded-xl bg-slate-600/30 border border-slate-500/40 flex items-center justify-center shrink-0">
+            <i data-lucide="info" class="w-4 h-4 text-slate-300"></i>
+          </span>
+          <div class="min-w-0">
+            <h4 class="text-sm font-extrabold text-white mb-1">⑤ 데이터 출처 및 면책 안내</h4>
+            <p class="text-xs sm:text-[13px] text-slate-400 leading-relaxed font-medium">
+              상습 결빙구간: 행정안전부 「상습 결빙구간」(2026-12-21 기준, 공공데이터포털 15067396) 중 고속국도·국도 672곳 · 실시간 날씨: Open-Meteo 현재 기온·체감·습도·강수·적설·풍속 · CCTV: 네이버지도 CCTV 레이어 직결 · 지도 타일: Leaflet, Esri, HERE, Garmin, OpenStreetMap.<br>
+              이 지도의 위험 등급은 공기 기온과 강수·습도 자료로 계산한 추정치이며 실제 노면 상태와 다를 수 있습니다. 운전 중에는 현장 상황과 교통 당국의 공식 안내를 우선해 주세요. 안전운전의 책임은 운전자 본인에게 있습니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </details>
   </section>
 </main>
 
