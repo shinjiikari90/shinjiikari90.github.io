@@ -243,13 +243,23 @@
    블랙아이스 지도 v2 — 실데이터 버전
    - 행정안전부 상습 결빙구간 중 고속국도·국도 672건 (2026-12-21 파일데이터, data/freezing-zones.json)
    - Open-Meteo 현재 날씨 (실시간, 구간별·지역별)
-   - 실시간 CCTV는 국가교통정보센터(ITS) 공식 교통지도로 연결
+   - 실시간 CCTV는 네이버지도 CCTV 레이어(dhc)로 구간 위치 직결, ITS 공식 지도는 보조 링크
    ===================================================================== */
 
 const DATA_URL = './data/freezing-zones.json';
 const OPEN_METEO = 'https://api.open-meteo.com/v1/forecast';
 /* 국가교통정보센터 공식 교통지도(CCTV) — 2026-12-28 브라우저 확인 (map.do는 '페이지 없음'으로 연결됨) */
 const ITS_MAP_URL = 'https://www.its.go.kr/map/cctv';
+/* 네이버지도 CCTV 레이어(dhc) — 구간 좌표를 EPSG:3857(Web Mercator)로 변환해 바로 연결 (2026-12-28 브라우저 확인) */
+function toWebMercator(lat, lng) {
+  const x = lng * 20037508.34 / 180;
+  const y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 20037508.34 / Math.PI;
+  return { x: x.toFixed(1), y: y.toFixed(1) };
+}
+function naverCctvUrl(lat, lng) {
+  const p = toWebMercator(lat, lng);
+  return `https://map.naver.com/p/?c=${p.x},${p.y},13,0,0,0,dhc`;
+}
 
 const CATS = ['전체', '고속국도', '국도'];
 const CAT_COLOR = { '고속국도': '#ef4444', '국도': '#f59e0b' };
@@ -769,11 +779,15 @@ function renderDetail() {
     </div>
     <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1 font-mono break-all">${coordLine}</div>`;
 
+  const cctvUrl = naverCctvUrl(s.mid[0], s.mid[1]);
   const itsBtn = `
-    <a href="${ITS_MAP_URL}" target="_blank" rel="noopener" class="w-full mt-3 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.98] text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg shadow-blue-900/40 transition">
-      <i data-lucide="map" class="w-5 h-5"></i>ITS 실시간 교통지도·CCTV 보기 ↗
+    <a href="${cctvUrl}" target="_blank" rel="noopener" class="w-full mt-3 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.98] text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg shadow-blue-900/40 transition">
+      <i data-lucide="map" class="w-5 h-5"></i>이 구간 CCTV 바로 보기 ↗
     </a>
-    <div class="mt-2 text-[11px] text-slate-400 leading-relaxed">고속도로·국도 실시간 CCTV는 국가교통정보센터(ITS) 공식 지도에서 바로 확인하실 수 있어요.</div>`;
+    <div class="mt-2 flex items-start justify-between gap-2 text-[11px] text-slate-400 leading-relaxed">
+      <span>네이버지도에서 이 구간 위치와 실시간 CCTV 카메라 아이콘이 바로 열려요.</span>
+      <a href="${ITS_MAP_URL}" target="_blank" rel="noopener" class="shrink-0 text-slate-500 hover:text-slate-300 underline underline-offset-2">ITS 공식 지도 ↗</a>
+    </div>`;
 
   let riskBadge, tempBox, weatherBlock, noteBlock;
 
