@@ -93,10 +93,27 @@
             transform: translateY(0) scale(1);
         }
 
-        /* 수동 기록 모달: iOS Safari 자동 확대 방지(16px 이상) + 다크 네이티브 피커 */
+        /* 수동 기록 모달: iOS Safari 자동 확대 방지(16px 이상) + 네이티브 date/time 가로 넘침 방지 */
         #manualRecordModal input {
             font-size: 16px;
             color-scheme: dark;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            display: block;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        #manualRecordModal input[type="date"],
+        #manualRecordModal input[type="time"] {
+            min-height: 46px;
+            line-height: 1.4;
+            text-align: left;
+        }
+        #manualRecordModal input::-webkit-date-and-time-value {
+            text-align: left;
+            min-height: 1.4em;
         }
 
         /* 팩폭 멘트 교체 시 살짝 튀는 효과 */
@@ -439,32 +456,30 @@
     </div>
 
     <!-- ✏️ 운동 기록 수동 추가 모달 (+ 기록 추가 버튼에서 열림) -->
-    <div id="manualRecordModal" onclick="if(event.target===this) closeManualRecordModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="manualRecordModal" onclick="if(event.target===this) closeManualRecordModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-x-hidden">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden box-border">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-extrabold text-white">✏️ 운동 기록 추가</h3>
                 <button onclick="closeManualRecordModal()" aria-label="닫기" class="text-slate-400 hover:text-white text-lg font-bold leading-none px-1 -mt-1">✕</button>
             </div>
             <p class="text-[11px] text-slate-400 leading-snug">저장하지 못한 운동을 직접 입력해 둘 수 있어요.</p>
             <div class="space-y-3">
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label for="manualDate" class="block text-xs font-bold text-slate-300 mb-1.5">날짜</label>
-                        <input type="date" id="manualDate" class="w-full text-base bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:outline-none focus:border-cyan-500">
-                    </div>
-                    <div>
-                        <label for="manualTime" class="block text-xs font-bold text-slate-300 mb-1.5">시각</label>
-                        <input type="time" id="manualTime" value="20:00" class="w-full text-base bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:outline-none focus:border-cyan-500">
-                    </div>
+                <div class="min-w-0">
+                    <label for="manualDate" class="block text-xs font-bold text-slate-300 mb-1.5">날짜</label>
+                    <input type="date" id="manualDate" class="w-full min-w-0 text-base bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold focus:outline-none focus:border-cyan-500">
+                </div>
+                <div class="min-w-0">
+                    <label for="manualTime" class="block text-xs font-bold text-slate-300 mb-1.5">시각</label>
+                    <input type="time" id="manualTime" value="20:00" class="w-full min-w-0 text-base bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold focus:outline-none focus:border-cyan-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <div>
+                    <div class="min-w-0">
                         <label for="manualMinutes" class="block text-xs font-bold text-slate-300 mb-1.5">운동 시간 (분)</label>
-                        <input type="number" id="manualMinutes" value="45" min="1" max="300" inputmode="numeric" oninput="onManualMinutesInput()" class="w-full text-base bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:outline-none focus:border-cyan-500">
+                        <input type="number" id="manualMinutes" value="45" min="1" max="300" inputmode="numeric" oninput="onManualMinutesInput()" class="w-full min-w-0 text-base bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold focus:outline-none focus:border-cyan-500">
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label for="manualKcal" class="block text-xs font-bold text-slate-300 mb-1.5">소모 칼로리 (kcal)</label>
-                        <input type="number" id="manualKcal" value="0" min="0" max="5000" inputmode="numeric" oninput="onManualKcalInput()" class="w-full text-base bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:outline-none focus:border-cyan-500">
+                        <input type="number" id="manualKcal" value="0" min="0" max="5000" inputmode="numeric" oninput="onManualKcalInput()" class="w-full min-w-0 text-base bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
                 <p class="text-[10px] text-slate-500 leading-snug">운동 시간을 바꾸면 내 몸무게 기준 예상 칼로리가 자동으로 채워집니다. 칼로리를 직접 고치면 그 값을 그대로 저장해요.</p>
