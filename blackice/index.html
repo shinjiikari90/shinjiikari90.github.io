@@ -292,6 +292,7 @@ const RISK_NOTE = {
 /* ===================== 상태 ===================== */
 let segs = [];
 let layers = [];
+let lineRenderer = null;
 let map = null;
 let tileDark = null, tileDarkRef = null, tileLight = null, tileLightRef = null, currentBasemap = 'dark';
 let selectedIdx = -1;
@@ -366,6 +367,7 @@ function baseStyle(i) {
 
 function buildLayers() {
   const renderer = L.canvas({ padding: 0.5 });
+  lineRenderer = renderer;
   layers = segs.map(s => {
     const line = L.polyline([[s.slat, s.slng], [s.elat, s.elng]], {
       renderer, color: CAT_COLOR[s.cat], weight: CAT_WEIGHT[s.cat], opacity: LINE_OPACITY, interactive: true,
@@ -527,9 +529,10 @@ function placeSelMarker(s, fillColor) {
   const pulseIcon = L.divIcon({ className: '', html: '<div class="pulse-ring"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
   selPulse = L.marker(s.mid, { icon: pulseIcon, interactive: false }).addTo(map);
   selMarker = L.circleMarker(s.mid, {
-    radius: 7, color: '#ffffff', weight: 3, fillColor: fillColor || CAT_COLOR[s.cat], fillOpacity: 1
+    renderer: lineRenderer, radius: 7, color: '#ffffff', weight: 3, fillColor: fillColor || CAT_COLOR[s.cat], fillOpacity: 1
   }).addTo(map);
   selMarker.bindTooltip(s.name, { direction: 'top', offset: [0, -8], className: 'sel-tip' });
+  selMarker.on('click', () => { if (selectedIdx >= 0) selectSegment(selectedIdx); });
 }
 
 function selectSegment(i, { pan = false } = {}) {
@@ -830,7 +833,7 @@ function locateMe() {
     const lat = pos.coords.latitude, lng = pos.coords.longitude;
     map.flyTo([lat, lng], 12, { duration: 0.8 });
     if (geoMarker) map.removeLayer(geoMarker);
-    geoMarker = L.circleMarker([lat, lng], { radius: 8, color: '#38bdf8', weight: 3, fillColor: '#0ea5e9', fillOpacity: 0.9 }).addTo(map);
+    geoMarker = L.circleMarker([lat, lng], { renderer: lineRenderer, radius: 8, color: '#38bdf8', weight: 3, fillColor: '#0ea5e9', fillOpacity: 0.9 }).addTo(map);
     geoMarker.bindTooltip('내 위치', { direction: 'top' });
     let best = -1, bd = Infinity;
     for (const s of segs) {
