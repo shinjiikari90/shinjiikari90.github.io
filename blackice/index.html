@@ -102,6 +102,20 @@
 
   .cat-btn { transition: all .15s ease; }
   .cat-btn.active { border-color: #ffffff; background: #334155; color: #ffffff; }
+
+  /* iOS Safari 자동 확대 방지 — 입력 요소 글꼴 16px 이상 (모든 브레이크포인트) */
+  #searchInput { font-size: 16px !important; }
+  input, select, textarea { font-size: 16px; }
+
+  /* 모바일 지도: 한 손가락 세로 스와이프는 페이지 스크롤로 통과 */
+  body.touch-ui #map,
+  body.touch-ui #map.leaflet-touch-zoom,
+  body.touch-ui #map.leaflet-touch-drag { touch-action: pan-y !important; }
+
+  /* 데스크톱(lg+)에서만 목록 내부 스크롤 — 모바일은 페이지 스크롤에 자연스럽게 합류 */
+  @media (min-width: 1024px) {
+    #zoneList { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; }
+  }
 </style>
 </head>
 <body class="flex flex-col min-h-screen select-none">
@@ -157,7 +171,8 @@
           <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
           <input id="searchInput" type="search" autocomplete="off" enterkeyhint="search"
                  placeholder="고속도로·국도·지역 검색 (예: 영동고속도로, 50호선, 국도1호선, 오산)"
-                 class="w-full bg-slate-900 border border-slate-600 rounded-xl pl-9 pr-3 py-2 text-sm font-bold text-white placeholder-slate-400 focus:outline-none focus:border-sky-400">
+                 class="w-full bg-slate-900 border border-slate-600 rounded-xl pl-9 pr-3 py-2 text-base font-bold text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+                 style="font-size:16px">
         </div>
         <button id="locBtn" onclick="locateMe()" title="내 위치로 이동" class="flex items-center gap-1 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white px-2.5 sm:px-3 py-2 rounded-xl text-sm font-bold border border-slate-600 shrink-0 transition">
           <i data-lucide="locate-fixed" class="w-4 h-4 text-sky-300"></i><span class="hidden sm:inline">내 위치</span>
@@ -182,7 +197,12 @@
       </div>
 
       <div class="absolute top-2 left-2 z-[500] bg-slate-900/85 backdrop-blur border border-slate-600 rounded-full px-3 py-1 text-[11px] sm:text-xs font-bold text-slate-200 pointer-events-none">
-        👆 선을 누르면 실시간 날씨 확인
+        👆 선을 누르면 실시간 날씨 확인<span class="hidden sm:inline text-slate-400"> · Ctrl/⌘+휠 확대</span>
+      </div>
+
+      <!-- 터치 안내: 한 손가락으로 지도를 끌면 잠깐 표시 (지도 조작은 두 손가락) -->
+      <div id="mapTouchHint" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[550] pointer-events-none opacity-0 transition-opacity duration-300 bg-slate-900/90 backdrop-blur border border-slate-500 rounded-full px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-2xl whitespace-nowrap">
+        두 손가락으로 지도를 이동·확대하세요
       </div>
 
       <!-- 로딩 오버레이 -->
@@ -203,17 +223,22 @@
   <section class="lg:col-span-5 flex flex-col gap-3">
     <div id="detailCard" class="bg-slate-800 rounded-3xl border-2 border-slate-600 p-4 sm:p-5 shadow-2xl"></div>
 
-    <div class="bg-slate-800/80 rounded-3xl border border-slate-700 p-3 sm:p-4 flex flex-col">
+    <div id="listSection" class="bg-slate-800/80 rounded-3xl border border-slate-700 p-3 sm:p-4 flex flex-col scroll-mt-28">
       <div class="flex items-center justify-between mb-2 px-1 gap-2">
         <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2 shrink-0">
           <i data-lucide="list" class="w-5 h-5 text-slate-400"></i>상습 결빙구간 목록
         </h3>
         <span id="listCountText" class="text-[11px] sm:text-xs text-slate-400 font-bold text-right">-</span>
       </div>
-      <div id="zoneList" class="overflow-y-auto space-y-2 pr-1 max-h-[340px] sm:max-h-[420px]"></div>
+      <div id="zoneList" class="space-y-2 lg:pr-1"></div>
     </div>
   </section>
 </main>
+
+<!-- 맨 위로 (스크롤을 내렸을 때만 표시) -->
+<button id="toTopBtn" onclick="scrollToTop()" aria-label="맨 위로 이동" class="hidden fixed right-4 bottom-5 z-[60] items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-slate-800/95 hover:bg-slate-700 border border-slate-500 text-white text-xs font-bold shadow-2xl active:scale-95 transition">
+  <i data-lucide="arrow-up" class="w-4 h-4 text-sky-300"></i>맨 위로
+</button>
 
 <!-- 토스트 -->
 <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-5 z-[70] hidden max-w-[92vw] px-4 py-2.5 rounded-2xl bg-slate-800/95 border border-slate-500 text-white text-xs sm:text-sm font-bold shadow-2xl text-center"></div>
@@ -235,6 +260,11 @@ const CATS = ['전체', '고속국도', '국도'];
 const CAT_COLOR = { '고속국도': '#ef4444', '국도': '#f59e0b' };
 const CAT_WEIGHT = { '고속국도': 5, '국도': 4 };
 const LINE_OPACITY = 0.9;
+
+/* 입력 방식 감지 — 터치(모바일)에서는 지도 한 손가락 드래그를 끄고 페이지 스크롤과 분리 */
+const IS_COARSE_POINTER = (typeof window.matchMedia === 'function') && window.matchMedia('(pointer: coarse)').matches;
+const IS_TOUCH_UI = IS_COARSE_POINTER || (('ontouchstart' in window) && (navigator.maxTouchPoints || 0) > 0);
+const LIST_STEP = 20;
 
 /* 고속국도 노선번호 → 노선명 (ITS 교통지도 노선 목록 기준, 2026-12-28 확인) */
 const HWY_NAME = {
@@ -302,7 +332,7 @@ let geoMarker = null;
 let currentCat = '전체';
 let query = '';
 let filteredIdx = [];
-let listLimit = 60;
+let listLimit = LIST_STEP;
 let weatherCache = new Map(); // key -> {ts, data}
 let regionData = [];
 let selWeather = { status: 'idle', data: null, risk: null, error: null, key: null, ts: 0 };
@@ -390,7 +420,11 @@ function initMap() {
     zoomControl: false,
     minZoom: 5,
     maxZoom: 18,
-    attributionControl: true
+    attributionControl: true,
+    dragging: !IS_TOUCH_UI,   // 터치: 한 손가락 드래그 비활성(페이지 스크롤 통과). 두 손가락 이동·확대는 touchZoom이 처리
+    touchZoom: true,          // 두 손가락 핀치 확대 + 두 손가락 이동(핀치 중점 변화 = 지도 이동)
+    scrollWheelZoom: false,   // 일반 휠은 페이지 스크롤로 통과 — Ctrl/⌘+휠로만 확대
+    bounceAtZoomLimits: false
   }).setView([36.25, 127.85], narrow ? 6 : 7);
 
   L.control.zoom({ position: 'topright' }).addTo(map);
@@ -408,7 +442,63 @@ function initMap() {
   });
   tileLightRef = null;
   tileDark.addTo(map); tileDarkRef.addTo(map);
+
+  const mc = map.getContainer();
+  if (IS_TOUCH_UI) {
+    document.body.classList.add('touch-ui');
+    mc.style.touchAction = 'pan-y';
+    bindMapTouchGestures();
+  }
+  // 데스크톱: Ctrl/⌘ + 휠로만 지도 확대 (일반 휠은 페이지 스크롤)
+  mc.addEventListener('wheel', e => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    const pt = map.mouseEventToContainerPoint(e);
+    const z = map.getZoom() + (e.deltaY < 0 ? 1 : -1);
+    map.setZoomAround(pt, Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), z)));
+  }, { passive: false });
+
   mapReady = true;
+}
+
+/* 터치 기기: 한 손가락으로 지도를 끌면 "두 손가락으로 이동·확대" 안내를 잠깐 띄운다.
+   preventDefault를 하지 않으므로 한 손가락 세로 스와이프 = 페이지 스크롤, 탭 = 선 선택(click)이 그대로 동작. */
+let touchHintTimer = null;
+function showMapTouchHint() {
+  const el = document.getElementById('mapTouchHint');
+  if (!el) return;
+  el.classList.remove('opacity-0');
+  el.classList.add('opacity-100');
+  clearTimeout(touchHintTimer);
+  touchHintTimer = setTimeout(() => {
+    el.classList.remove('opacity-100');
+    el.classList.add('opacity-0');
+  }, 1500);
+}
+
+function bindMapTouchGestures() {
+  if (!map) return;
+  const mc = map.getContainer();
+  let sx = 0, sy = 0, tracking = false, hinted = false;
+  mc.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      tracking = true; hinted = false;
+    } else {
+      tracking = false; // 두 손가락: Leaflet touchZoom(핀치 확대 + 두 손가락 이동)이 처리
+    }
+  }, { passive: true });
+  mc.addEventListener('touchmove', e => {
+    if (!tracking || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+    if (!hinted && Math.hypot(dx, dy) > 10) {
+      hinted = true;
+      showMapTouchHint();
+    }
+  }, { passive: true });
+  const stop = () => { tracking = false; };
+  mc.addEventListener('touchend', stop, { passive: true });
+  mc.addEventListener('touchcancel', stop, { passive: true });
 }
 
 function toggleBasemap() {
@@ -466,7 +556,7 @@ function applyFilters({ fit = false } = {}) {
   if (q) filteredIdx.sort((a, b) => segs[b].km - segs[a].km);
   else filteredIdx.sort((a, b) => segs[a].region.localeCompare(segs[b].region, 'ko') || segs[b].km - segs[a].km);
 
-  listLimit = 60;
+  listLimit = LIST_STEP;
 
   if (selectedIdx >= 0 && !filteredIdx.includes(selectedIdx)) deselectAll();
   renderList();
@@ -510,13 +600,36 @@ function renderList() {
       <div class="text-right shrink-0 text-[11px] sm:text-xs font-bold text-slate-300">${km}</div>
     </button>`;
   }).join('');
-  const more = filteredIdx.length > listLimit
-    ? `<button onclick="loadMoreList()" class="w-full py-2.5 rounded-2xl bg-slate-900/70 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs">더 보기 (남은 ${(filteredIdx.length - listLimit).toLocaleString()}건)</button>`
-    : '';
+  const remaining = filteredIdx.length - listLimit;
+  const actions = [];
+  if (remaining > 0) {
+    actions.push(`<button onclick="loadMoreList()" class="w-full py-2.5 rounded-2xl bg-slate-900/70 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs">더 보기 (+${Math.min(LIST_STEP, remaining)}건 / 남은 ${remaining.toLocaleString()}건)</button>`);
+  }
+  if (listLimit > LIST_STEP) {
+    actions.push(`<button onclick="collapseList()" class="w-full py-2.5 rounded-2xl bg-slate-900/50 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold text-xs">접기</button>`);
+  }
+  const more = actions.length ? `<div class="flex flex-col gap-2 pt-1">${actions.join('')}</div>` : '';
   box.innerHTML = html + more;
 }
 
-function loadMoreList() { listLimit += 60; renderList(); }
+function loadMoreList() { listLimit += LIST_STEP; renderList(); }
+
+function collapseList() {
+  listLimit = LIST_STEP;
+  renderList();
+  const sec = document.getElementById('listSection');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function updateToTopBtn() {
+  const btn = document.getElementById('toTopBtn');
+  if (!btn) return;
+  const show = window.scrollY > 500;
+  btn.classList.toggle('hidden', !show);
+  btn.classList.toggle('flex', show);
+}
 
 function selectFromList(i) {
   selectSegment(i, { pan: true });
@@ -874,6 +987,8 @@ function bindUi() {
     }
   });
   window.addEventListener('resize', () => { if (map) setTimeout(() => map.invalidateSize(), 50); });
+  window.addEventListener('scroll', updateToTopBtn, { passive: true });
+  updateToTopBtn();
 }
 
 function showMapError(msg) {
