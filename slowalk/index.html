@@ -177,6 +177,13 @@
         <!-- [탭 1] 타이머 뷰 -->
         <section id="timerView" class="space-y-3">
 
+            <!-- 루틴 선택 세그먼트 (20분 / 30분 / 45분) -->
+            <div id="routineSelector" role="group" aria-label="루틴 선택" class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-700/70">
+                <button type="button" id="routineBtn-20" data-routine-id="20" onclick="selectRoutine('20')" aria-pressed="false" class="routine-btn btn-press py-2 rounded-xl text-xs font-extrabold transition-all text-slate-400 hover:text-slate-200">20분</button>
+                <button type="button" id="routineBtn-30" data-routine-id="30" onclick="selectRoutine('30')" aria-pressed="false" class="routine-btn btn-press py-2 rounded-xl text-xs font-extrabold transition-all text-slate-400 hover:text-slate-200">30분</button>
+                <button type="button" id="routineBtn-45" data-routine-id="45" onclick="selectRoutine('45')" aria-pressed="false" class="routine-btn btn-press py-2 rounded-xl text-xs font-extrabold transition-all text-slate-400 hover:text-slate-200">45분</button>
+            </div>
+
             <!-- 과학적 근거 배너 (그거 아시나요?) -->
             <div id="scienceBanner" class="glass-card rounded-2xl px-3.5 py-2.5 border-l-4 border-l-emerald-400 space-y-1">
                 <p class="text-[13px] font-extrabold text-emerald-300 flex items-center gap-1.5 leading-tight">
@@ -211,7 +218,7 @@
                         45:00
                     </div>
                     <div class="text-[11px] text-slate-400 mt-1.5">
-                        진행 시간: <span id="elapsedTime" class="text-slate-200 font-bold tabular-nums">00:00</span> / 45:00
+                        진행 시간: <span id="elapsedTime" class="text-slate-200 font-bold tabular-nums">00:00</span> / <span id="totalDurationText" class="tabular-nums">45:00</span>
                     </div>
                 </div>
 
@@ -299,7 +306,7 @@
             <!-- 45분 전체 루틴 타임라인 -->
             <div class="glass-card rounded-3xl p-5">
                 <h2 class="text-sm font-extrabold text-slate-200 mb-3 flex items-center gap-1.5">
-                    <span>📋</span> 45분 슬로우워킹 타임라인
+                    <span>📋</span> <span id="timelineTitle">45분 슬로우워킹 타임라인</span>
                 </h2>
                 <div id="timelineContainer" class="space-y-2.5">
                     <!-- JS로 동적 렌더링 -->
@@ -334,7 +341,7 @@
                 </div>
 
                 <p class="text-xs text-slate-300 leading-relaxed">
-                    현재 스펙(<span id="predSpecText" class="font-bold text-white">175cm / 74kg</span>)으로 45분 루틴 완주 시 약 <span id="predSingleKcal" class="font-bold text-cyan-400">320 kcal</span>를 소모합니다.
+                    현재 스펙(<span id="predSpecText" class="font-bold text-white">175cm / 74kg</span>)으로 <span id="predRoutineLabel">45분</span> 루틴 완주 시 약 <span id="predSingleKcal" class="font-bold text-cyan-400">320 kcal</span>를 소모합니다.
                 </p>
 
                 <div class="bg-slate-950/70 rounded-2xl p-4 border border-slate-800 space-y-3">
@@ -521,19 +528,73 @@
     </div>
 
     <script>
-        // 45분(2700초) 인클라인 슬로우워킹 루틴 정의
+        // ---- 루틴 정의 (ACSM 경사 보행 공식 기준, 74kg 기준 20분 173 / 30분 249 / 45분 366 kcal) ----
         // color: #phaseGlow 배경, badge: #phaseBadge 클래스, toast: 전환 토스트 그라데이션
-        const ROUTINE_PHASES = [
-            { id: 1, name: "워밍업", emoji: "🚶", duration: 5 * 60, incline: 3, speed: 4.5, tip: "가볍게 발목과 고관절을 풀며 시작하세요. 손잡이는 잡지 마세요!", color: "bg-sky-500/20", badge: "bg-sky-500/15 border-sky-400/30 text-sky-300", toast: "from-sky-500 to-cyan-500" },
-            { id: 2, name: "예열 구간", emoji: "🚶‍♂️", duration: 5 * 60, incline: 7, speed: 4.8, tip: "숨이 살짝 차기 시작할 거예요. 시선은 정면을 향하세요.", color: "bg-amber-500/20", badge: "bg-amber-500/15 border-amber-400/30 text-amber-300", toast: "from-amber-500 to-orange-500" },
-            { id: 3, name: "메인 피크 1", emoji: "🔥", duration: 15 * 60, incline: 10, speed: 4.5, tip: "엉덩이와 햄스트링에 집중하며 힘차게 밀어 올리세요!", color: "bg-orange-500/25", badge: "bg-orange-500/20 border-orange-400/40 text-orange-300", toast: "from-orange-500 to-rose-500" },
-            { id: 4, name: "최고 난이도", emoji: "🥵", duration: 10 * 60, incline: 12, speed: 4.5, tip: "가장 힘든 구간입니다! 종아리가 당기면 보폭을 살짝 좁혀보세요.", color: "bg-rose-500/25", badge: "bg-rose-500/20 border-rose-400/40 text-rose-300", toast: "from-rose-500 to-red-500" },
-            { id: 5, name: "페이스 유지", emoji: "🏃", duration: 5 * 60, incline: 6, speed: 5.0, tip: "경사를 낮춘 대신 속도를 살짝 올려 마지막 지방을 태워보세요!", color: "bg-emerald-500/20", badge: "bg-emerald-500/15 border-emerald-400/30 text-emerald-300", toast: "from-emerald-500 to-teal-500" },
-            { id: 6, name: "쿨다운", emoji: "🧘", duration: 5 * 60, incline: 2, speed: 4.0, tip: "고생하셨습니다. 호흡을 천천히 정리하며 마무리하세요.", color: "bg-indigo-500/20", badge: "bg-indigo-500/15 border-indigo-400/30 text-indigo-300", toast: "from-indigo-500 to-sky-500" }
-        ];
+        // adviceIdx: PHASE_ADVICE(6구간 기준 멘트)에서 이 구간에 보여줄 멘트 인덱스
+        const ROUTINES = {
+            '20': {
+                id: '20', label: '20분',
+                phases: [
+                    { id: 1, name: "워밍업", emoji: "🚶", duration: 2 * 60, incline: 4, speed: 4.6, adviceIdx: 0, tip: "가볍게 발목과 고관절을 풀며 시작하세요. 손잡이는 잡지 마세요!", color: "bg-sky-500/20", badge: "bg-sky-500/15 border-sky-400/30 text-sky-300", toast: "from-sky-500 to-cyan-500" },
+                    { id: 2, name: "예열 구간", emoji: "🚶‍♂️", duration: 3 * 60, incline: 8, speed: 4.8, adviceIdx: 1, tip: "숨이 살짝 차기 시작할 거예요. 시선은 정면을 향하세요.", color: "bg-amber-500/20", badge: "bg-amber-500/15 border-amber-400/30 text-amber-300", toast: "from-amber-500 to-orange-500" },
+                    { id: 3, name: "메인 연소", emoji: "🔥", duration: 7 * 60, incline: 11, speed: 4.6, adviceIdx: 2, tip: "지방 연소를 노리는 구간입니다. 엉덩이와 허벅지에 힘을 주고 힘차게 걸어 주세요!", color: "bg-orange-500/25", badge: "bg-orange-500/20 border-orange-400/40 text-orange-300", toast: "from-orange-500 to-rose-500" },
+                    { id: 4, name: "피크 버스트", emoji: "🥵", duration: 5 * 60, incline: 12, speed: 4.6, adviceIdx: 3, tip: "가장 힘든 5분입니다! 종아리가 당기면 보폭을 살짝 좁혀보세요.", color: "bg-rose-500/25", badge: "bg-rose-500/20 border-rose-400/40 text-rose-300", toast: "from-rose-500 to-red-500" },
+                    { id: 5, name: "쿨다운", emoji: "🧘", duration: 3 * 60, incline: 3, speed: 4.2, adviceIdx: 5, tip: "고생하셨습니다. 호흡을 천천히 정리하며 마무리하세요.", color: "bg-indigo-500/20", badge: "bg-indigo-500/15 border-indigo-400/30 text-indigo-300", toast: "from-indigo-500 to-sky-500" }
+                ]
+            },
+            '30': {
+                id: '30', label: '30분',
+                phases: [
+                    { id: 1, name: "워밍업", emoji: "🚶", duration: 3 * 60, incline: 3, speed: 4.5, adviceIdx: 0, tip: "가볍게 발목과 고관절을 풀며 시작하세요. 손잡이는 잡지 마세요!", color: "bg-sky-500/20", badge: "bg-sky-500/15 border-sky-400/30 text-sky-300", toast: "from-sky-500 to-cyan-500" },
+                    { id: 2, name: "예열 구간", emoji: "🚶‍♂️", duration: 4 * 60, incline: 7, speed: 4.8, adviceIdx: 1, tip: "숨이 살짝 차기 시작할 거예요. 시선은 정면을 향하세요.", color: "bg-amber-500/20", badge: "bg-amber-500/15 border-amber-400/30 text-amber-300", toast: "from-amber-500 to-orange-500" },
+                    { id: 3, name: "메인 피크 1", emoji: "🔥", duration: 9 * 60, incline: 10, speed: 4.6, adviceIdx: 2, tip: "엉덩이와 햄스트링에 집중하며 힘차게 밀어 올리세요!", color: "bg-orange-500/25", badge: "bg-orange-500/20 border-orange-400/40 text-orange-300", toast: "from-orange-500 to-rose-500" },
+                    { id: 4, name: "최고 난이도", emoji: "🥵", duration: 7 * 60, incline: 12, speed: 4.5, adviceIdx: 3, tip: "가장 힘든 구간입니다! 종아리가 당기면 보폭을 살짝 좁혀보세요.", color: "bg-rose-500/25", badge: "bg-rose-500/20 border-rose-400/40 text-rose-300", toast: "from-rose-500 to-red-500" },
+                    { id: 5, name: "페이스 유지", emoji: "🏃", duration: 4 * 60, incline: 7, speed: 5.0, adviceIdx: 4, tip: "경사를 살짝 낮추고 속도를 올려 마지막 지방을 태워보세요!", color: "bg-emerald-500/20", badge: "bg-emerald-500/15 border-emerald-400/30 text-emerald-300", toast: "from-emerald-500 to-teal-500" },
+                    { id: 6, name: "쿨다운", emoji: "🧘", duration: 3 * 60, incline: 2, speed: 4.0, adviceIdx: 5, tip: "고생하셨습니다. 호흡을 천천히 정리하며 마무리하세요.", color: "bg-indigo-500/20", badge: "bg-indigo-500/15 border-indigo-400/30 text-indigo-300", toast: "from-indigo-500 to-sky-500" }
+                ]
+            },
+            '45': {
+                id: '45', label: '45분',
+                phases: [
+                    { id: 1, name: "워밍업", emoji: "🚶", duration: 5 * 60, incline: 3, speed: 4.5, adviceIdx: 0, tip: "가볍게 발목과 고관절을 풀며 시작하세요. 손잡이는 잡지 마세요!", color: "bg-sky-500/20", badge: "bg-sky-500/15 border-sky-400/30 text-sky-300", toast: "from-sky-500 to-cyan-500" },
+                    { id: 2, name: "예열 구간", emoji: "🚶‍♂️", duration: 5 * 60, incline: 7, speed: 4.8, adviceIdx: 1, tip: "숨이 살짝 차기 시작할 거예요. 시선은 정면을 향하세요.", color: "bg-amber-500/20", badge: "bg-amber-500/15 border-amber-400/30 text-amber-300", toast: "from-amber-500 to-orange-500" },
+                    { id: 3, name: "메인 피크 1", emoji: "🔥", duration: 15 * 60, incline: 10, speed: 4.5, adviceIdx: 2, tip: "엉덩이와 햄스트링에 집중하며 힘차게 밀어 올리세요!", color: "bg-orange-500/25", badge: "bg-orange-500/20 border-orange-400/40 text-orange-300", toast: "from-orange-500 to-rose-500" },
+                    { id: 4, name: "최고 난이도", emoji: "🥵", duration: 10 * 60, incline: 12, speed: 4.5, adviceIdx: 3, tip: "가장 힘든 구간입니다! 종아리가 당기면 보폭을 살짝 좁혀보세요.", color: "bg-rose-500/25", badge: "bg-rose-500/20 border-rose-400/40 text-rose-300", toast: "from-rose-500 to-red-500" },
+                    { id: 5, name: "페이스 유지", emoji: "🏃", duration: 5 * 60, incline: 6, speed: 5.0, adviceIdx: 4, tip: "경사를 낮춘 대신 속도를 살짝 올려 마지막 지방을 태워보세요!", color: "bg-emerald-500/20", badge: "bg-emerald-500/15 border-emerald-400/30 text-emerald-300", toast: "from-emerald-500 to-teal-500" },
+                    { id: 6, name: "쿨다운", emoji: "🧘", duration: 5 * 60, incline: 2, speed: 4.0, adviceIdx: 5, tip: "고생하셨습니다. 호흡을 천천히 정리하며 마무리하세요.", color: "bg-indigo-500/20", badge: "bg-indigo-500/15 border-indigo-400/30 text-indigo-300", toast: "from-indigo-500 to-sky-500" }
+                ]
+            }
+        };
 
-        const TOTAL_DURATION = ROUTINE_PHASES.reduce((acc, p) => acc + p.duration, 0); // 2700초 (45분)
-        const TOTAL_DURATION_MS = TOTAL_DURATION * 1000;
+        const DEFAULT_ROUTINE_ID = '45';
+        const ROUTINE_STORAGE_KEY = 'slowalk_routine_id';
+
+        // 루틴별 총 시간(초/ms) 미리 계산
+        Object.keys(ROUTINES).forEach(id => {
+            const r = ROUTINES[id];
+            r.totalDuration = r.phases.reduce((acc, p) => acc + p.duration, 0);
+            r.totalDurationMs = r.totalDuration * 1000;
+        });
+
+        function loadStoredRoutineId() {
+            try {
+                const raw = localStorage.getItem(ROUTINE_STORAGE_KEY);
+                if (raw && Object.prototype.hasOwnProperty.call(ROUTINES, raw)) return raw;
+            } catch (e) {
+                console.warn('루틴 설정을 읽지 못해 기본값을 사용합니다.', e);
+            }
+            return DEFAULT_ROUTINE_ID;
+        }
+
+        let currentRoutineId = loadStoredRoutineId();
+
+        function getCurrentRoutine() {
+            return ROUTINES[currentRoutineId] || ROUTINES[DEFAULT_ROUTINE_ID];
+        }
+        function getActivePhases() { return getCurrentRoutine().phases; }
+        function getTotalDuration() { return getCurrentRoutine().totalDuration; }
+        function getTotalDurationMs() { return getCurrentRoutine().totalDurationMs; }
+        function getRoutineMinutes() { return Math.round(getCurrentRoutine().totalDuration / 60); }
         const ADVICE_ROTATE_SEC = 45;      // 약 45초마다 팩폭 멘트 교체
         const TOAST_VISIBLE_MS = 3800;      // 구간 전환 토스트 표시 시간
 
@@ -613,12 +674,13 @@
         // 순수 함수: 경과 초(elapsedSec) 기준 누적 소모 칼로리를 구간별로 정확히 재계산
         // 백그라운드 스로틀·화면 잠금 후 복귀해도 시간과 칼로리가 밀리지 않는다.
         function calcBurnedKcalForElapsed(elapsedSec, weightKg) {
-            const sec = Math.max(0, Math.min(TOTAL_DURATION, Number(elapsedSec) || 0));
+            const phases = getActivePhases();
+            const sec = Math.max(0, Math.min(getTotalDuration(), Number(elapsedSec) || 0));
             const w = Number(weightKg) > 0 ? Number(weightKg) : 74;
             let remaining = sec;
             let total = 0;
-            for (let i = 0; i < ROUTINE_PHASES.length && remaining > 0; i++) {
-                const phase = ROUTINE_PHASES[i];
+            for (let i = 0; i < phases.length && remaining > 0; i++) {
+                const phase = phases[i];
                 const used = Math.min(phase.duration, remaining);
                 total += calculateKcalPerSecond(phase.incline, phase.speed, w) * used;
                 remaining -= used;
@@ -626,9 +688,9 @@
             return total;
         }
 
-        // 전체 45분 완주 시 예상 총 칼로리 계산
+        // 선택된 루틴 완주 시 예상 총 칼로리 계산
         function getEstimatedTotalKcal(weightKg) {
-            return Math.round(calcBurnedKcalForElapsed(TOTAL_DURATION, weightKg));
+            return Math.round(calcBurnedKcalForElapsed(getTotalDuration(), weightKg));
         }
 
         // ---- 팩폭(자극) 멘트: 시작 전 + 구간별(1~6) + 칼로리대별 (총 52개) ----
@@ -726,13 +788,16 @@
         // 구간이 바뀌면 즉시, 구간 안에서도 약 45초마다(시간대·칼로리대) 자연스럽게 교체된다.
         function getAdviceForElapsed(elapsedSec, kcal) {
             if (!elapsedSec || elapsedSec < 1) return IDLE_ADVICE[0];
+            const phases = getActivePhases();
             const info = getPhaseInfo(elapsedSec);
             const index = info.index;
             let phaseStart = 0;
-            for (let i = 0; i < index; i++) phaseStart += ROUTINE_PHASES[i].duration;
+            for (let i = 0; i < index; i++) phaseStart += phases[i].duration;
             const secInPhase = Math.max(0, elapsedSec - phaseStart);
             const slot = Math.floor(secInPhase / ADVICE_ROTATE_SEC);
-            const pool = PHASE_ADVICE[index].concat(getKcalBandLines(kcal));
+            const adviceIdx = (typeof info.phase.adviceIdx === 'number') ? info.phase.adviceIdx : index;
+            const advicePool = PHASE_ADVICE[adviceIdx] || PHASE_ADVICE[PHASE_ADVICE.length - 1];
+            const pool = advicePool.concat(getKcalBandLines(kcal));
             return pool[slot % pool.length];
         }
 
@@ -862,30 +927,33 @@
 
         // 현재 elapsedSeconds에 해당하는 구간 정보 반환
         function getPhaseInfo(sec) {
+            const phases = getActivePhases();
             let acc = 0;
-            for (let i = 0; i < ROUTINE_PHASES.length; i++) {
-                const phaseEnd = acc + ROUTINE_PHASES[i].duration;
+            for (let i = 0; i < phases.length; i++) {
+                const phaseEnd = acc + phases[i].duration;
                 if (sec < phaseEnd) {
-                    return { index: i, phase: ROUTINE_PHASES[i], remainingInPhase: phaseEnd - sec };
+                    return { index: i, phase: phases[i], remainingInPhase: phaseEnd - sec };
                 }
                 acc = phaseEnd;
             }
-            return { index: ROUTINE_PHASES.length - 1, phase: ROUTINE_PHASES[ROUTINE_PHASES.length - 1], remainingInPhase: 0 };
+            return { index: phases.length - 1, phase: phases[phases.length - 1], remainingInPhase: 0 };
         }
 
         // UI 업데이트
         function updateUI() {
-            const remainingTotal = Math.max(0, TOTAL_DURATION - elapsedSeconds);
-            const progressPercent = Math.min(100, (elapsedSeconds / TOTAL_DURATION) * 100);
+            const phases = getActivePhases();
+            const totalDuration = getTotalDuration();
+            const remainingTotal = Math.max(0, totalDuration - elapsedSeconds);
+            const progressPercent = Math.min(100, (elapsedSeconds / totalDuration) * 100);
             const { index, phase, remainingInPhase } = getPhaseInfo(elapsedSeconds);
 
             // 구간 변경 감지 → 알림음 + 상단 토스트 + 진동
             if (index !== currentPhaseIndex) {
                 currentPhaseIndex = index;
-                if (isRunning && elapsedSeconds > 0 && elapsedSeconds < TOTAL_DURATION) {
+                if (isRunning && elapsedSeconds > 0 && elapsedSeconds < totalDuration) {
                     handlePhaseTransition(phase);
                 }
-            } else if (!isRunning && elapsedSeconds >= TOTAL_DURATION) {
+            } else if (!isRunning && elapsedSeconds >= totalDuration) {
                 currentPhaseIndex = index;
             }
 
@@ -894,19 +962,21 @@
 
             document.getElementById('mainTimer').textContent = formatTime(remainingTotal);
             document.getElementById('elapsedTime').textContent = formatTime(elapsedSeconds);
+            document.getElementById('totalDurationText').textContent = formatTime(totalDuration);
+            document.getElementById('timelineTitle').textContent = `${getCurrentRoutine().label} 슬로우워킹 타임라인`;
             document.getElementById('topProgressBar').style.width = `${progressPercent}%`;
 
             document.getElementById('phaseEmoji').textContent = phase.emoji;
             document.getElementById('phaseName').textContent = phase.name;
-            document.getElementById('phaseCount').textContent = `구간 ${index + 1} / ${ROUTINE_PHASES.length}`;
+            document.getElementById('phaseCount').textContent = `구간 ${index + 1} / ${phases.length}`;
             document.getElementById('targetIncline').textContent = phase.incline;
             document.getElementById('targetSpeed').textContent = phase.speed.toFixed(1);
             document.getElementById('phaseTip').textContent = phase.tip;
 
             // 다음 구간 안내
             const nextBox = document.getElementById('nextPhaseBox');
-            if (index < ROUTINE_PHASES.length - 1 && elapsedSeconds < TOTAL_DURATION) {
-                const nextPhase = ROUTINE_PHASES[index + 1];
+            if (index < phases.length - 1 && elapsedSeconds < totalDuration) {
+                const nextPhase = phases[index + 1];
                 nextBox.style.visibility = 'visible';
                 document.getElementById('nextPhaseCountdown').textContent = formatTime(remainingInPhase);
                 document.getElementById('nextPhaseTarget').textContent = `경사 ${nextPhase.incline}% / ${nextPhase.speed.toFixed(1)}km/h`;
@@ -934,15 +1004,17 @@
         // 타임라인 렌더링
         function renderTimeline(activeIndex) {
             const container = document.getElementById('timelineContainer');
+            const phases = getActivePhases();
+            const totalDuration = getTotalDuration();
             let startMin = 0;
-            container.innerHTML = ROUTINE_PHASES.map((p, idx) => {
+            container.innerHTML = phases.map((p, idx) => {
                 const durMin = p.duration / 60;
                 const endMin = startMin + durMin;
                 const rangeText = `${startMin}~${endMin}분`;
                 startMin = endMin;
 
-                const isActive = idx === activeIndex && elapsedSeconds < TOTAL_DURATION;
-                const isDone = idx < activeIndex || elapsedSeconds >= TOTAL_DURATION;
+                const isActive = idx === activeIndex && elapsedSeconds < totalDuration;
+                const isDone = idx < activeIndex || elapsedSeconds >= totalDuration;
 
                 let statusClass = "bg-slate-900/50 border-slate-800 text-slate-400";
                 if (isActive) {
@@ -980,7 +1052,7 @@
         }
 
         function getElapsedSecondsNow() {
-            return Math.min(TOTAL_DURATION, Math.floor(getElapsedMs() / 1000));
+            return Math.min(getTotalDuration(), Math.floor(getElapsedMs() / 1000));
         }
 
         function setMainButton(mode) {
@@ -995,7 +1067,7 @@
         // 백그라운드 스로틀과 무관하게 시계 기준으로 시간·칼로리·구간을 동기화
         function syncTimer() {
             const ms = getElapsedMs();
-            if (ms >= TOTAL_DURATION_MS) {
+            if (ms >= getTotalDurationMs()) {
                 completeWorkout();
                 return;
             }
@@ -1010,7 +1082,7 @@
         // 시작
         function startTimer() {
             ensureAudioStarted(); // 사용자 제스처 시점에 오디오 컨텍스트 활성화 시도
-            if (elapsedSeconds >= TOTAL_DURATION || accumulatedMs >= TOTAL_DURATION_MS) {
+            if (elapsedSeconds >= getTotalDuration() || accumulatedMs >= getTotalDurationMs()) {
                 // 완주 후 다시 시작 → 새 세션
                 accumulatedMs = 0;
                 elapsedSeconds = 0;
@@ -1039,7 +1111,7 @@
             runStartedAt = null;
             isRunning = false;
             if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-            elapsedSeconds = Math.min(TOTAL_DURATION, Math.floor(accumulatedMs / 1000));
+            elapsedSeconds = Math.min(getTotalDuration(), Math.floor(accumulatedMs / 1000));
             burnedKcal = calcBurnedKcalForElapsed(elapsedSeconds, userProfile.weight);
             releaseWakeLock();
             setMainButton('paused');
@@ -1049,15 +1121,15 @@
             if (pushState === 'on' && pushSubscription) cancelPushSchedule();
         }
 
-        // 완주 처리 (경과 시간이 45분에 도달한 즉시 호출)
+        // 완주 처리 (경과 시간이 선택된 루틴의 총 시간에 도달한 즉시 호출)
         function completeWorkout() {
             if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-            accumulatedMs = TOTAL_DURATION_MS;
+            accumulatedMs = getTotalDurationMs();
             runStartedAt = null;
             isRunning = false;
-            elapsedSeconds = TOTAL_DURATION;
-            burnedKcal = calcBurnedKcalForElapsed(TOTAL_DURATION, userProfile.weight);
-            currentPhaseIndex = ROUTINE_PHASES.length - 1;
+            elapsedSeconds = getTotalDuration();
+            burnedKcal = calcBurnedKcalForElapsed(getTotalDuration(), userProfile.weight);
+            currentPhaseIndex = getActivePhases().length - 1;
             releaseWakeLock();
             setMainButton('done');
             updateUI();
@@ -1067,7 +1139,7 @@
             if (!completedRecordSaved) {
                 completedRecordSaved = true;
                 saveWorkoutRecord();
-                showModal('🎉', '45분 완주 성공!', `총 ${Math.round(burnedKcal)} kcal를 불태웠습니다!\n기록이 자동으로 저장되었습니다.`);
+                showModal('🎉', `${getRoutineMinutes()}분 완주 성공!`, `총 ${Math.round(burnedKcal)} kcal를 불태웠습니다!\n기록이 자동으로 저장되었습니다.`);
             }
         }
 
@@ -1099,9 +1171,69 @@
             });
         }
 
+        // ---- 루틴 선택 (20분 / 30분 / 45분) ----
+        function renderRoutineSelector() {
+            const wrap = document.getElementById('routineSelector');
+            if (!wrap) return;
+            const buttons = wrap.querySelectorAll('[data-routine-id]');
+            for (let i = 0; i < buttons.length; i++) {
+                const btn = buttons[i];
+                const on = btn.getAttribute('data-routine-id') === currentRoutineId;
+                btn.className = 'routine-btn btn-press py-2 rounded-xl text-xs font-extrabold transition-all ' +
+                    (on
+                        ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md shadow-cyan-500/20'
+                        : 'text-slate-400 hover:text-slate-200');
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            }
+            document.title = `슬로웤 (slowalk) - ${getCurrentRoutine().label} 슬로우워킹`;
+        }
+
+        // 진행 중(실행 또는 경과 시간이 남은 미완주 상태)이면 확인 후에만 루틴을 바꾼다
+        function isRoutineSwitchLocked() {
+            return isRunning || (elapsedSeconds > 0 && !completedRecordSaved);
+        }
+
+        // 루틴을 적용하고 타이머를 초기 대기 상태로 되돌린다
+        function applyRoutine(id) {
+            const routine = ROUTINES[id];
+            if (!routine) return;
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            isRunning = false;
+            runStartedAt = null;
+            accumulatedMs = 0;
+            elapsedSeconds = 0;
+            burnedKcal = 0;
+            currentPhaseIndex = 0;
+            completedRecordSaved = false;
+            lastThemePhaseId = null;
+            currentAdviceText = '';
+            releaseWakeLock();
+            setMainButton('idle');
+            currentRoutineId = routine.id;
+            try { localStorage.setItem(ROUTINE_STORAGE_KEY, routine.id); } catch (e) { console.warn('루틴 설정 저장 실패:', e); }
+            // 🔔 루틴 전환 → 남은 예약 알림 취소
+            markPushSessionActive(false);
+            if (pushState === 'on' && pushSubscription) cancelPushSchedule();
+            renderRoutineSelector();
+            updateUI();
+            renderHistory();
+        }
+
+        function selectRoutine(id) {
+            if (!Object.prototype.hasOwnProperty.call(ROUTINES, id)) return;
+            if (id === currentRoutineId) return;
+            if (isRoutineSwitchLocked()) {
+                showConfirmModal('🔄', '루틴 변경', '루틴을 바꾸면 현재 타이머가 초기화됩니다.', () => {
+                    applyRoutine(id);
+                });
+                return;
+            }
+            applyRoutine(id);
+        }
+
         // 중도 기록 저장
         function saveWorkoutPrompt() {
-            if (elapsedSeconds >= TOTAL_DURATION && completedRecordSaved) {
+            if (elapsedSeconds >= getTotalDuration() && completedRecordSaved) {
                 showModal('✅', '이미 저장된 기록', '이번 완주 기록은 자동으로 저장되었습니다.\n기록·예측 탭에서 확인해 보세요.');
                 return;
             }
@@ -1114,7 +1246,7 @@
             showConfirmModal('💾', '운동 기록 저장', `현재까지(${formatTime(currentElapsed)}, ${currentKcal} kcal)의 기록을 저장할까요?\n저장 후 타이머는 초기화됩니다.`, () => {
                 // 저장 직전 시간을 확정하고 일시정지 + 웨이크락 해제
                 if (isRunning) pauseTimer();
-                const savedSec = Math.min(TOTAL_DURATION, Math.floor(accumulatedMs / 1000));
+                const savedSec = Math.min(getTotalDuration(), Math.floor(accumulatedMs / 1000));
                 if (savedSec < 60) {
                     showModal('😅', '아직 너무 짧아요!', '최소 1분 이상은 걸으셔야 기록할 가치가 있습니다.');
                     return;
@@ -1170,6 +1302,7 @@
             document.getElementById('estimatedTotalKcal').textContent = totalKcalEst;
             document.getElementById('specDisplay').textContent = `${userProfile.height}cm / ${userProfile.weight}kg`;
             document.getElementById('predSpecText').textContent = `${userProfile.height}cm / ${userProfile.weight}kg`;
+            document.getElementById('predRoutineLabel').textContent = getCurrentRoutine().label;
             document.getElementById('predSingleKcal').textContent = `${totalKcalEst} kcal`;
 
             const sessionsFor1kg = Math.ceil(7700 / totalKcalEst);
@@ -1308,11 +1441,12 @@
             return `${kst.getUTCFullYear()}-${String(kst.getUTCMonth() + 1).padStart(2, '0')}-${String(kst.getUTCDate()).padStart(2, '0')}`;
         }
 
-        // 입력한 분(minutes)에 대한 예상 소모 칼로리 (45분 초과분은 45분당 비율로 환산)
+        // 입력한 분(minutes)에 대한 예상 소모 칼로리 (루틴 총 시간 초과분은 루틴 평균 비율로 환산)
         function calcManualKcalForMinutes(minutes, weightKg) {
+            const totalDuration = getTotalDuration();
             const sec = Math.max(0, Number(minutes) || 0) * 60;
-            if (sec <= TOTAL_DURATION) return Math.round(calcBurnedKcalForElapsed(sec, weightKg));
-            return Math.round(calcBurnedKcalForElapsed(TOTAL_DURATION, weightKg) * (sec / TOTAL_DURATION));
+            if (sec <= totalDuration) return Math.round(calcBurnedKcalForElapsed(sec, weightKg));
+            return Math.round(calcBurnedKcalForElapsed(totalDuration, weightKg) * (sec / totalDuration));
         }
 
         function syncManualKcalFromMinutes() {
@@ -1387,7 +1521,7 @@
                 durationSec: durationSec,
                 kcal: kcalVal,
                 weight: userProfile.weight,
-                advice: getAdviceForElapsed(Math.min(durationSec, TOTAL_DURATION), kcalVal)
+                advice: getAdviceForElapsed(Math.min(durationSec, getTotalDuration()), kcalVal)
             };
 
             workoutHistory.push(record);
@@ -1809,19 +1943,31 @@
             }
         }
 
-        // 구간 전환 시점(초): +5분 예열, +10분 메인 피크 1, +25분 최고 난이도, +35분 페이스 유지, +40분 쿨다운, +45분 완주
-        const PUSH_TRANSITION_POINTS = [300, 600, 1500, 2100, 2400, 2700];
+        // 구간 전환 시점(초) = 선택된 루틴의 누적 구간 종료 초 배열 (마지막 값이 완주 시점)
+        function getPushTransitionPoints(phases) {
+            const points = [];
+            let acc = 0;
+            for (let i = 0; i < phases.length; i++) {
+                acc += phases[i].duration;
+                points.push(acc);
+            }
+            return points;
+        }
 
         function buildPushEvents(elapsedMs, nowMs) {
+            const phases = getActivePhases();
+            const totalDuration = getTotalDuration();
+            const transitionPoints = getPushTransitionPoints(phases);
+            const routineMinutes = getRoutineMinutes();
             const events = [];
-            for (let i = 0; i < PUSH_TRANSITION_POINTS.length; i++) {
-                const targetSec = PUSH_TRANSITION_POINTS[i];
+            for (let i = 0; i < transitionPoints.length; i++) {
+                const targetSec = transitionPoints[i];
                 const remainMs = targetSec * 1000 - elapsedMs;
                 if (remainMs < 3000) continue; // 3초 미만 남은 전환은 건너뜀
-                if (targetSec >= TOTAL_DURATION) {
+                if (targetSec >= totalDuration) {
                     events.push({
                         dueAtMs: Math.round(nowMs + remainMs),
-                        title: '🎉 45분 완주!',
+                        title: `🎉 ${routineMinutes}분 완주!`,
                         body: '타이머 종료! 러닝머신을 멈추고 물 한 잔 드세요.',
                         tag: 'slowalk-finish',
                         url: './'
@@ -1845,7 +1991,7 @@
             try {
                 if (pushState !== 'on' || !pushSubscription) return;
                 const nowMs = Date.now();
-                const elapsedMs = Math.max(0, Math.min(getElapsedMs(), TOTAL_DURATION_MS));
+                const elapsedMs = Math.max(0, Math.min(getElapsedMs(), getTotalDurationMs()));
                 const events = buildPushEvents(elapsedMs, nowMs);
                 if (events.length === 0) { setPushScheduleStatus(0, null); return; }
                 const res = await pushApiRequest('/schedule', {
@@ -1889,6 +2035,7 @@
 
         // 초기 실행
         window.onload = () => {
+            renderRoutineSelector();
             renderHistory();
             setMainButton('idle');
             updateUI();
