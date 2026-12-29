@@ -412,6 +412,27 @@
                 </div>
             </div>
 
+            <!-- 🔥 누적 칼로리 성과 환산 카드 -->
+            <div class="glass-card rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-extrabold text-slate-100 flex items-center gap-1.5">
+                        <span>🔥</span> 지금까지 태운 것들
+                    </h2>
+                    <span class="text-[11px] font-bold text-cyan-300 whitespace-nowrap"><span id="achTotalKcal">0</span> kcal</span>
+                </div>
+
+                <!-- 대표 성과 배너 -->
+                <div id="achBanner" class="rounded-2xl bg-gradient-to-br from-orange-500/15 via-slate-900 to-slate-950 border border-orange-400/25 p-4 space-y-3"></div>
+
+                <!-- 음식 환산 그리드 -->
+                <div id="achFoodGrid" class="grid grid-cols-2 gap-2.5"></div>
+                <p class="text-[10px] text-slate-500 text-center -mt-1">대표 평균 열량 기준 근사치예요</p>
+
+                <!-- 서울 출발 거리 환산 -->
+                <div id="achDistance" class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-2.5"></div>
+                <p class="text-[10px] text-slate-500 leading-snug">거리 산식: 평지 걷기 1km당 체중(kg) × 0.85 kcal 기준, 지금 스펙 기준 <span id="achKcalPerKm">63</span> kcal/km으로 환산했어요.</p>
+            </div>
+
             <!-- 저장된 기록 리스트 -->
             <div class="glass-card rounded-3xl p-5">
                 <div class="flex items-center justify-between mb-4 gap-2">
@@ -1383,6 +1404,241 @@
             renderHistory();
         }
 
+        // ---- 누적 칼로리 성과 환산 (순수 함수: DOM 없이 단위 테스트 가능) ----
+        const ACH_MILESTONES = [
+            { kcal: 150, emoji: '🍙', title: '삼각김밥 1개', comment: '작은 한 끼 분량. 첫 깃발을 꽂았어요.' },
+            { kcal: 400, emoji: '🍶', title: '소주 1병', comment: '참이슬/처음처럼 360ml 한 병(약 400 kcal)을 태웠어요.' },
+            { kcal: 600, emoji: '🍔', title: '빅맥 단품 1개', comment: '빅맥 단품(약 583 kcal) 한 개를 통째로 태웠습니다.' },
+            { kcal: 1000, emoji: '🍟', title: '빅맥 세트 1개', comment: '콜라, 감자튀김까지 포함한 세트 한 판(약 1,000 kcal)!' },
+            { kcal: 1800, emoji: '🍗', title: '후라이드 치킨 1마리', comment: '후라이드 치킨 한 마리(약 1,800 kcal)를 통째로 태웠어요.' },
+            { kcal: 2400, emoji: '🍕', title: '피자 라지 1판', comment: '8조각 기준 라지 피자 한 판(약 2,400 kcal)을 태웠습니다.' },
+            { kcal: 3500, emoji: '🍜', title: '라면 7봉지', comment: '라면 1봉지(약 500 kcal) 기준 일곱 봉지분이에요.' },
+            { kcal: 5000, emoji: '🍗', title: '치킨 2.8마리 / 빅맥 세트 5개', comment: '치킨 두 마리 반과 빅맥 세트 다섯 판 분량을 태웠어요.' },
+            { kcal: 7700, emoji: '🏆', title: '체지방 1kg 돌파!', comment: '' }
+        ];
+
+        const ACH_FOODS = [
+            { key: 'bigmac', emoji: '🍔', name: '빅맥 세트', kcal: 1000, unit: '세트', hint: '1세트 = 1,000 kcal' },
+            { key: 'soju', emoji: '🍶', name: '소주', kcal: 400, unit: '병', hint: '1병(360ml, 16도) = 400 kcal' },
+            { key: 'pizza', emoji: '🍕', name: '피자', kcal: 300, unit: '조각', hint: '1조각(라지) = 300 kcal' },
+            { key: 'chicken', emoji: '🍗', name: '치킨', kcal: 1800, unit: '마리', hint: '1마리(후라이드) = 1,800 kcal' }
+        ];
+
+        const ACH_DISTANCES = [
+            { km: 0, emoji: '🏙️', name: '서울시청 앞', done: '아직 서울시청 앞이에요' },
+            { km: 2, emoji: '🏯', name: '광화문', done: '광화문 지났어요' },
+            { km: 4, emoji: '🗼', name: '남산타워', done: '남산타워 지났어요' },
+            { km: 7, emoji: '🎸', name: '홍대입구', done: '홍대입구 지났어요' },
+            { km: 10, emoji: '🏢', name: '강남역', done: '강남역 지났어요' },
+            { km: 14, emoji: '🌆', name: '잠실 롯데타워', done: '잠실 롯데타워 지났어요' },
+            { km: 20, emoji: '🏘️', name: '인천 부평 / 판교', done: '인천 부평 / 판교 지났어요' },
+            { km: 30, emoji: '🚉', name: '수원역', done: '수원역 지났어요' },
+            { km: 42.195, emoji: '🏅', name: '마라톤 풀코스', done: '마라톤 풀코스 완주!' },
+            { km: 50, emoji: '🏠', name: '오산', done: '오산 도착! 집이 코앞이에요' },
+            { km: 85, emoji: '🌾', name: '천안', done: '천안 지났어요' },
+            { km: 140, emoji: '🔬', name: '대전', done: '대전 지났어요' },
+            { km: 235, emoji: '🍎', name: '대구', done: '대구 지났어요' },
+            { km: 325, emoji: '🌊', name: '부산', done: '부산 도착! 서울에서 부산까지 완주했어요' }
+        ];
+
+        // 천 단위 콤마 포맷 (순수 함수, QuickJS에서도 동일 동작)
+        function formatAchNumber(n) {
+            const v = Math.round(Number(n) || 0);
+            return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // 누적 소모 칼로리 -> 성과 요약 (음식 4종 / 마일스톤 / 서울 출발 거리). 입력이 아무리 커도 상한 없이 확장.
+        function getAchievementSummary(totalBurned, weightKg) {
+            const kcal = Math.max(0, Number(totalBurned) || 0);
+            const w = (Number(weightKg) > 0) ? Number(weightKg) : 74;
+            const kcalRounded = Math.round(kcal * 10) / 10;
+
+            // 1) 음식 환산 (소수점 1자리)
+            const foods = ACH_FOODS.map(function (f) {
+                const count = kcal / f.kcal;
+                return {
+                    key: f.key, emoji: f.emoji, name: f.name, unit: f.unit, hint: f.hint,
+                    kcal: f.kcal, count: count, label: count.toFixed(1)
+                };
+            });
+
+            // 2) 마일스톤: 7,700 kcal 전까지는 음식 깃발, 이후는 체지방 kg 단위로 7,700 kcal마다 계속 확장
+            let reached = null;
+            let prevKcal = 0;
+            let next = null;
+            if (kcal >= 7700) {
+                const fatSteps = Math.floor(kcal / 7700);
+                const fatKgExact = kcal / 7700;
+                reached = {
+                    kcal: fatSteps * 7700,
+                    emoji: '🏆',
+                    title: (fatSteps === 1) ? '체지방 1kg 돌파!' : ('체지방 ' + fatSteps + 'kg 돌파!'),
+                    comment: '약 ' + fatKgExact.toFixed(1) + 'kg 상당, 빅맥 세트 ' + (kcal / 1000).toFixed(1) + '개분을 태웠어요.'
+                };
+                prevKcal = reached.kcal;
+                next = {
+                    kcal: (fatSteps + 1) * 7700,
+                    emoji: '🏆',
+                    title: '체지방 ' + (fatSteps + 1) + 'kg 돌파!',
+                    comment: ''
+                };
+            } else {
+                for (let i = 0; i < ACH_MILESTONES.length; i++) {
+                    if (kcal >= ACH_MILESTONES[i].kcal) {
+                        reached = ACH_MILESTONES[i];
+                        prevKcal = reached.kcal;
+                    }
+                    if (!next && ACH_MILESTONES[i].kcal > kcal) next = ACH_MILESTONES[i];
+                }
+            }
+
+            const remaining = next ? Math.max(0, Math.ceil(next.kcal - kcal)) : 0;
+            const span = next ? (next.kcal - prevKcal) : 1;
+            const progressPct = next ? Math.max(0, Math.min(100, ((kcal - prevKcal) / span) * 100)) : 100;
+
+            let bannerHeadline, bannerComment, bannerEmoji;
+            if (kcal === 0) {
+                bannerEmoji = '👟';
+                bannerHeadline = '첫 운동을 시작하면 여기서 태운 음식과 거리가 쌓여요';
+                bannerComment = '';
+            } else if (!reached) {
+                bannerEmoji = '🔥';
+                bannerHeadline = '다음 목표: ' + next.emoji + ' ' + next.title;
+                bannerComment = formatAchNumber(kcal) + ' kcal 태웠어요. ' + formatAchNumber(remaining) + ' kcal만 더 태우면 첫 깃발!';
+            } else {
+                bannerEmoji = reached.emoji;
+                bannerHeadline = reached.title;
+                bannerComment = reached.comment;
+            }
+            const banner = {
+                emoji: bannerEmoji,
+                headline: bannerHeadline,
+                comment: bannerComment,
+                reached: !!reached,
+                nextLabel: next ? (next.emoji + ' ' + next.title) : '',
+                nextKcal: next ? next.kcal : null,
+                remaining: remaining,
+                progressPct: progressPct
+            };
+
+            // 3) 서울 출발 거리 환산: 평지 걷기 1km당 체중(kg) x 0.85 kcal
+            const kcalPerKm = w * 0.85;
+            const totalKm = kcal / kcalPerKm;
+            let curIdx = 0;
+            for (let i = 0; i < ACH_DISTANCES.length; i++) {
+                if (totalKm >= ACH_DISTANCES[i].km) curIdx = i;
+            }
+            const current = ACH_DISTANCES[curIdx];
+            const nextDest = ACH_DISTANCES[curIdx + 1] || null;
+            const overKm = Math.max(0, totalKm - 325);
+            const distPct = nextDest
+                ? Math.max(0, Math.min(100, ((totalKm - current.km) / (nextDest.km - current.km)) * 100))
+                : 100;
+            const remainingKm = nextDest ? Math.max(0, nextDest.km - totalKm) : 0;
+
+            let distHeadline;
+            if (totalKm === 0) {
+                distHeadline = '아직 서울시청 앞이에요';
+            } else if (!nextDest) {
+                distHeadline = '서울→부산 완주! + ' + overKm.toFixed(1) + ' km 더 걸었어요';
+            } else {
+                distHeadline = '서울시청에서 약 ' + totalKm.toFixed(1) + 'km, ' + current.done;
+            }
+            const distance = {
+                weightKg: w,
+                kcalPerKm: kcalPerKm,
+                totalKm: totalKm,
+                currentIdx: curIdx,
+                current: current,
+                next: nextDest,
+                remainingKm: remainingKm,
+                progressPct: distPct,
+                overKm: overKm,
+                headline: distHeadline,
+                startLabel: '출발: 서울시청',
+                nextText: nextDest
+                    ? (nextDest.emoji + ' ' + nextDest.name + '까지 ' + remainingKm.toFixed(1) + ' km 남음')
+                    : ('서울→부산 325 km 완주 + ' + overKm.toFixed(1) + ' km')
+            };
+
+            return {
+                kcal: kcalRounded,
+                weightKg: w,
+                foods: foods,
+                reached: reached,
+                next: next,
+                banner: banner,
+                distance: distance
+            };
+        }
+
+        // 누적 성과 카드 렌더링
+        function renderAchievements(totalBurned, weightKg) {
+            const bannerEl = document.getElementById('achBanner');
+            const gridEl = document.getElementById('achFoodGrid');
+            const distEl = document.getElementById('achDistance');
+            if (!bannerEl || !gridEl || !distEl) return;
+
+            const s = getAchievementSummary(totalBurned, weightKg);
+            const totalEl = document.getElementById('achTotalKcal');
+            if (totalEl) totalEl.textContent = formatAchNumber(s.kcal);
+            const perKmEl = document.getElementById('achKcalPerKm');
+            if (perKmEl) perKmEl.textContent = Math.round(s.distance.kcalPerKm);
+
+            // 대표 성과 배너
+            let bannerHtml = `
+                <div class="flex items-start gap-3">
+                    <div class="text-3xl leading-none shrink-0">${s.banner.emoji}</div>
+                    <div class="min-w-0 space-y-1">
+                        <div class="text-sm font-black text-white leading-snug">${s.banner.headline}</div>
+                        ${s.banner.comment ? `<div class="text-[11px] text-slate-300 leading-relaxed">${s.banner.comment}</div>` : ''}
+                    </div>
+                </div>`;
+            if (s.banner.nextLabel) {
+                bannerHtml += `
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <span class="text-slate-400 font-bold truncate">다음: ${s.banner.nextLabel}</span>
+                        <span class="text-orange-300 font-black whitespace-nowrap">${formatAchNumber(s.banner.remaining)} kcal 남음</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                        <div class="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-400 progress-transition" style="width: ${s.banner.progressPct.toFixed(1)}%"></div>
+                    </div>
+                </div>`;
+            }
+            bannerEl.innerHTML = bannerHtml;
+
+            // 음식 환산 그리드 (2x2)
+            gridEl.innerHTML = s.foods.map(f => `
+                <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5">
+                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+                        <span class="text-base leading-none">${f.emoji}</span> ${f.name}
+                    </div>
+                    <div class="mt-1.5 flex items-baseline gap-1">
+                        <span class="text-xl font-black text-amber-300 tabular-nums">${f.label}</span>
+                        <span class="text-[11px] font-bold text-slate-400">${f.unit}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">${f.hint}</div>
+                </div>
+            `).join('');
+
+            // 서울 출발 거리 환산
+            const d = s.distance;
+            distEl.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-bold text-slate-400 flex items-center gap-1"><span>🚶</span> 서울 출발, 걸어서 어디까지?</div>
+                    <div class="text-[11px] font-black text-emerald-300 whitespace-nowrap">약 ${d.totalKm.toFixed(1)} km</div>
+                </div>
+                <div class="text-sm font-black text-slate-100 leading-snug">${d.headline}</div>
+                <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400 progress-transition" style="width: ${d.progressPct.toFixed(1)}%"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400">
+                    <span class="shrink-0">${d.startLabel}</span>
+                    <span class="text-right">${d.nextText}</span>
+                </div>`;
+        }
+
         // 기록 및 예측 탭 렌더링
         function renderHistory() {
             const totalKcalEst = getEstimatedTotalKcal(userProfile.weight);
@@ -1402,6 +1658,8 @@
             const totalBurned = workoutHistory.reduce((acc, r) => acc + (Number(r.kcal) || 0), 0);
             document.getElementById('totalSessions').textContent = totalSessions;
             document.getElementById('totalBurnedKcal').textContent = totalBurned.toLocaleString();
+
+            renderAchievements(totalBurned, userProfile.weight);
 
             renderCalendar();
 
