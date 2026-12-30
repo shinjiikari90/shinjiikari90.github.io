@@ -2413,7 +2413,7 @@
       document.getElementById('caseBadge').textContent = `${diffLabel} / #${String(c.num).padStart(2, '0')}`;
       document.getElementById('caseFormat').textContent = c.format;
       document.getElementById('caseTitle').textContent = c.title;
-      document.getElementById('caseMeta').textContent = `진술인: ${c.sender}  |  모티브: ${c.motif}`;
+      document.getElementById('caseMeta').textContent = `진술인: ${c.sender}`;
 
       setTool('red');
       syncToolBar(caseId);
@@ -2556,6 +2556,7 @@
       clueFilter = 'all';
       const panel = document.getElementById('resultPanel');
       panel.classList.remove('hidden');
+      document.getElementById('caseMeta').textContent = `진술인: ${c.sender}  |  모티브: ${c.motif}`;
 
       const tag = document.getElementById('caseSolvedTag');
       tag.classList.remove('hidden');
