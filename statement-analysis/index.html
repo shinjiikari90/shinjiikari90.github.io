@@ -242,6 +242,47 @@
         </button>
       </div>
 
+      <!-- 난이도별 등급 카드 -->
+      <div id="rankCard" class="mb-4 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-4 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold tracking-wider text-stone-400 dark:text-zinc-500">현재 등급</div>
+            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+              <span id="rankLabel" class="text-xl font-bold tracking-tight text-stone-900 dark:text-zinc-100">측정 대기</span>
+              <span id="rankDoneTag" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-500 dark:text-zinc-400">완료 0 / 10</span>
+            </div>
+            <p id="rankHint" class="text-xs text-stone-500 dark:text-zinc-400 mt-1 leading-relaxed">사건 1편을 완료하면 첫 등급이 나옵니다.</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[11px] font-bold text-stone-400 dark:text-zinc-500">정답</div>
+            <div class="leading-none mt-1">
+              <span id="rankCorrect" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">0</span><span class="text-xs font-semibold text-stone-400 dark:text-zinc-500"> / 10</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 space-y-2">
+          <div>
+            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-stone-500 dark:text-zinc-400">
+              <span>완료 <strong id="rankDone" class="text-stone-800 dark:text-zinc-100">0</strong> / 10</span>
+              <span id="rankRate">정답률 0% (정답 0 / 완료 0)</span>
+            </div>
+            <div class="mt-1 h-2 rounded-full bg-stone-100 dark:bg-zinc-800 overflow-hidden">
+              <div id="rankDoneBar" class="h-full rounded-full bg-stone-700 dark:bg-zinc-300 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-stone-500 dark:text-zinc-400">
+              <span>정답 <strong id="rankCorrectBarLabel" class="text-emerald-600 dark:text-emerald-400">0</strong> / 10</span>
+              <span id="rankNext">다음 등급까지 완료 1편</span>
+            </div>
+            <div class="mt-1 h-2 rounded-full bg-stone-100 dark:bg-zinc-800 overflow-hidden">
+              <div id="rankCorrectBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+        <div id="rankTiers" class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+      </div>
+
       <div id="caseGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <!-- JS로 10개 카드 렌더링 -->
       </div>
@@ -815,7 +856,7 @@
             { t: '해고당한 뒤에도 그 식당 근처에 살아서 그 길로 산책을 나가는 건 자주 있었습니다.', clue: { type: 'green', tag: '불리한 사실 인정', title: '현장 인근 거주와 산책 습관을 인정', desc: '현장 가까이 산다는 사실과 평소 그 길을 걸었다는 점을 숨기지 않았습니다. 다만 이는 사건 당일 밤 현장 진입을 설명하지 못합니다.' } },
             { t: '그런데 창고에 물이 쏟아진 건 제가 한 게 아닙니다. 누가 그랬는지 모릅니다.', clue: { type: 'red', tag: '수동태 책임 회피', title: '물이 쏟아졌다는 수동적 표현', desc: '행위자를 지우는 수동태로 책임을 흐립니다. 쌀에 물을 붓고 참기름 병을 깨뜨린 구체적 행위는 진술 어디에도 나오지 않습니다.' } },
             { t: '그날 저녁에는 아파트 입구에서 이웃 주민과 강아지 산책 이야기로 5분쯤 얘기했습니다.', clue: { type: 'green', tag: 'CBCA: 비계획적 세부묘사', title: '이웃과 나눈 강아지 산책 이야기', desc: '공동현관 CCTV로 확인되는 이웃과의 대화 장면과 맞는 세부입니다. 다만 시각은 22시 40분으로, 사건 시간대 이전입니다.' } },
-            { t: '그 주민은 305호에 사는 분이고, 그날 강아지 이름이 보리라고 하더군요.' },
+            { t: '그 주민은 305호에 사는 분이고, 그날 강아지 이름이 콩이라고 하더군요.' },
             { t: '술은 그 맥주 한 캔만 마셨고, 더 마시지 않았습니다.' }
           ]},
           { sentences: [
@@ -957,63 +998,61 @@
       },
       {
         id: 'M05', diff: 'medium', num: 1,
-        title: '오래된 빌라 누수 화재',
+        title: '물류창고 명품 가방 횡령',
         format: '수감자 편지',
-        sender: '류재호 (52세, 건물주)',
-        motif: '보험 사기 방화 및 과도한 사전 해명 모티브',
+        sender: '한상우 (38세, 재고관리팀장)',
+        motif: '허위 반품 처리 및 재고 횡령 은폐 모티브',
         actual: 'guilty',
-        summary: '전기 합선일 뿐인데 저를 보험금 노린 방화범으로 몰고 있습니다.',
+        summary: '폐기할 상자를 차에 실어 둔 것뿐인데, 2억 7천만 원어치 명품 가방을 빼돌렸다는 겁니다.',
         paragraphs: [
           { sentences: [
-            { t: '교수님, 저는 12월 27일 새벽 원주 시내 빌라 화재로 보험금 사기 방화 혐의를 받고 있는 건물주 류재호입니다.' },
-            { t: '경찰은 제가 보험금을 노려 불을 질렀다고 합니다.' }
+            { t: '교수님, 저는 12월 15일 경기 이천의 한빛물류 창고에서 루체 명품 가방 30점이 사라진 사건으로 횡령 혐의를 받는 재고관리팀장 한상우입니다.' },
+            { t: '경찰은 제가 반품으로 꾸며 가방을 빼돌려 팔아넘겼다고 합니다.' }
           ]},
           { sentences: [
-            { t: '그 빌라는 1988년에 지어졌습니다. 제 아버지가 지으셨습니다.' },
-            { t: '저는 그 건물에서 30년 넘게 살았고, 아내와 강아지 보리까지 세 식구가 402호에 살고 있습니다.' },
-            { t: '아버지가 돌아가신 뒤로는 제가 빚까지 떠안아 건물을 지켰습니다.' },
-            { t: '처마가 무너지고 배관이 새는 걸 고치려고 2년 동안 애를 썼지만, 수리비가 1억 2천만 원이나 나왔습니다.' },
-            { t: '그래도 저는 이 빌라를 팔 생각은 한 번도 해 본 적이 없었습니다.' },
-            { t: '그런데 지금 경찰은 제가 방화를 했다고 합니다.' }
+            { t: '저는 2018년부터 8년 동안 이 창고에서 루체 재고를 관리해 왔습니다.' },
+            { t: '사라진 가방 30점은 장부가로 2억 7천만 원이고, 12월 15일 화요일 루체 측 정기 실사에서 부족분이 드러났습니다.' },
+            { t: '사흘 전인 12월 12일 토요일 야간 근무는 저와 신입 직원 박세훈, 둘이었습니다.' },
+            { t: '저는 다음 날 시험이 있다는 박세훈을 밤 9시에 먼저 보내고 혼자 남아 밀린 서류를 정리했습니다.' }
           ]},
           { sentences: [
-            { t: '사건 전날 밤 12월 26일 11시에 302호 누수가 심해서 지하 계량기를 확인하러 내려갔습니다.' },
-            { t: '302호는 지난달 세입자가 이사 가서 비어 있었습니다.' },
-            { t: '전날 밤에는 계단 분전함 앞에서 뭔가 타는 냄새 같은 건 전혀 없었습니다.' },
-            { t: '저는 11시 40분쯤 나와서 차를 건물에서 300미터 떨어진 골목에 세워 두고 집으로 올라갔습니다.', clue: { type: 'red', tag: '사전 대피 정황', title: '화재 전날 밤 차를 멀리 옮겨 둔 행동', desc: '사건 몇 시간 전 차를 건물에서 300미터 떨어진 골목으로 옮겼습니다. 누수 때문에 젖어서라는 해명이지만, 화재로 차가 소실되지 않은 이유이기도 합니다.' } },
-            { t: '차를 멀리 세운 건 누수 때문에 그 자리가 늘 젖어 있어서였습니다.' }
+            { t: '그날 밤 10시쯤 반품 검수대 옆에 쌓여 있던 종이박스 6개를 옮기다가 손등에 파란 잉크가 묻고 손을 베었습니다.' },
+            { t: '반창고를 찾느라 사무실 서랍을 20분쯤 뒤지다가, 안쪽에 굳어 있던 반창고를 겨우 찾아 붙였습니다.', clue: { type: 'green', tag: 'CBCA: 비계획적 세부묘사', title: '손 베인 자리와 낡은 반창고', desc: '손등의 잉크와 낡은 반창고를 찾아 헤맨 대목은 꾸며낸 진술에서 잘 나오지 않는 사소하고 구체적인 세부입니다. 다만 그가 밤 10시에 사무실에 있었다는 것만 보여 줄 뿐, 11시 이후의 행적은 설명하지 못합니다.' } },
+            { t: '그 상자들은 비에 젖어 폐기해야 하는 빈 상자들이었습니다.' },
+            { t: '규정상 폐기 상자는 창고 뒤 폐기장에 내놓아야 하지만 그날은 비가 와서, 다음 날 아침 직접 버리려고 제 승합차 트렁크에 임시로 실어 두었습니다.' },
+            { t: '저는 11시 20분에 창고를 나왔습니다. 11시 52분에 반품 처리가 입력됐다면 제 계정은 누군가가 쓴 겁니다.', clue: { type: 'red', tag: '시간 모순', title: '11시 20분에 나왔다는 말과 도크 CCTV', desc: '출차 게이트 기록은 23시 58분이고, 도크 CCTV에는 23시 38분에 그가 박스 6개를 승합차에 싣는 장면이 찍혀 있습니다. 11시 20분에 나왔다는 말과 맞지 않습니다.' } }
           ]},
           { sentences: [
-            { t: '새벽 2시 30분쯤 아내가 연기 냄새가 난다고 깨워서 일어났습니다.' },
-            { t: '아내가 보리를 챙겨서 계단으로 먼저 내려갔고, 저는 302호 문을 두드리다가 같이 내려갔습니다.' },
-            { t: '불이 번지는 걸 보고 급히 119에 전화했습니다. 통화 기록에 2시 53분으로 남아 있습니다.', clue: { type: 'red', tag: '시간 모순(신고 지연)', title: '급히 신고했다는 말과 2시 53분 기록', desc: '첫 화재 감지기는 2시 32분에 울렸고 이웃 신고는 2시 44분이었습니다. 그가 급히 신고했다는 통화 기록은 2시 53분으로, 불을 본 뒤 상당한 시간이 흘렀습니다.' } },
-            { t: '불은 302호 주방 쪽에서 시작된 게 분명합니다. 그 집 전기밥솥 콘센트가 예전부터 이상했습니다.', clue: { type: 'red', tag: '화재 원인 단정', title: '발화점을 302호 주방으로 단정', desc: '조사 결과 발화점은 계단 분전함과 주차장 세입자 차 밑 두 곳이었습니다. 302호 주방이라는 설명은 자신에게 유리한 원인을 먼저 정해 버리는 것입니다.' } },
-            { t: '제 차를 그 자리에 그대로 두었더라면 저도 불에 탔겠지요.' }
+            { t: '도크 CCTV에 찍힌 승합차는 제 차가 아닙니다. 회사에는 같은 색 승합차가 저까지 합쳐 네 대나 됩니다.', clue: { type: 'red', tag: '객관적 기록과 불일치(차량)', title: '같은 색 승합차가 네 대라는 해명', desc: '도크 CCTV의 승합차 번호판은 그의 차량과 일치하고, 같은 차가 23시 58분 출차 게이트를 통과했습니다. 네 대 중 그 시각 창고에 남아 있던 승합차는 그의 차뿐이었습니다.' } },
+            { t: '게다가 반품 사유가 \'포장 훼손\'으로 되어 있다면서요? 저는 그 항목을 누른 적이 없습니다.', clue: { type: 'red', tag: '미공개 정보 노출', title: '공개되지 않은 반품 사유 \'포장 훼손\'', desc: '수사팀은 반품 사유 코드가 \'포장 훼손\'이라는 사실을 아직 공개하지 않았습니다. 그런데 그는 그 문구를 먼저 꺼내 부인했습니다. 범인이 아니면 알 수 없는 시스템 세부입니다.' } },
+            { t: '루체 가방은 반품되면 다음 날 검수팀이 입고 등록을 합니다. 검수팀에 입고 기록이 없다고 하는데 그건 제 업무가 아닙니다.' },
+            { t: '반품 등록도 누군가 제 계정으로 대신 처리한 것이지, 제가 한 게 아닙니다.', clue: { type: 'red', tag: '수동태 책임 회피', title: '누군가 대신 처리했다는 반품 등록', desc: '그는 모든 일을 \'입력됐다\', \'처리된 것\'처럼 자기 행위 없이 벌어진 일로 말합니다. 그러나 23시 52분 반품 처리는 사무실 안의 그의 PC에서 그의 계정으로 이뤄졌습니다.' } },
+            { t: '팀장 계정 비밀번호는 팀 사무실 공용 수첩에 적혀 있었으니 아무나 쓸 수 있었습니다.' }
           ]},
           { sentences: [
-            { t: '뉴스에서 계단 분전함 쪽에서 시너 냄새가 났다고 하던데, 저는 시너 같은 건 만져 본 적도 없습니다.', clue: { type: 'red', tag: '미공개 정보 노출', title: '공개되지 않은 촉진제 시너를 먼저 언급', desc: '경찰은 촉진제 종류와 발견 장소를 아직 공개하지 않았습니다. 그런데 그는 계단 분전함 주변의 시너 냄새를 먼저 꺼내 부인합니다.' } },
-            { t: '보험금은 3억 5천만 원이고 제 빚은 2억 원이 넘습니다. 하지만 그걸로 방화를 하겠습니까.' },
-            { t: '솔직히 수리비 1억 2천을 감당 못 해서 건물을 포기할 상황이었습니다. 그런데 보험금이 3억 5천이면 남는 게 있지요.', clue: { type: 'red', tag: '사후 합리화', title: '수리비와 보험금을 직접 계산하는 발언', desc: '수리비 1억 2천과 보험금 3억 5천을 견주어 남는 게 있다고 스스로 계산합니다. 방화의 경제적 동기를 스스로 드러내는 대목입니다.' } },
-            { t: '저는 인화물질 같은 건 손에 잡아본 적도 없습니다. 성냥도 없습니다.', clue: { type: 'red', tag: 'SCAN: 불필요한 부정 강조', title: '인화물질과 성냥을 묻지도 않았는데 부인', desc: '아무도 묻지 않은 인화물질과 성냥을 먼저 꺼내 부정합니다. 불필요한 부정은 숨기고 싶은 수단을 스스로 가리킵니다.' } },
-            { t: '화재보험은 세입자가 아니라 주인이 가입하는 게 당연한 겁니다. 그걸 보고 방화라고 하는 건 말이 안 됩니다.' }
+            { t: '저는 셀리마켓 같은 중고 거래 앱은 한 번도 깔아 본 적이 없습니다. 명품 가방에는 관심도 없습니다.', clue: { type: 'red', tag: 'SCAN: 불필요한 부정 강조', title: '깔아 본 적 없다는 셀리마켓', desc: '묻지도 않은 앱과 관심을 먼저 꺼내 부인합니다. 그런데 사라진 30점과 모델, 색상, 수량이 똑같은 가방이 12월 14일부터 셀리마켓에 신품으로 올라와 있고, 판매자 계정 인증 번호는 그가 2019년까지 쓰던 번호입니다.' } },
+            { t: '경찰은 판매자 계정이 제 옛 번호로 만들어졌다고 합니다. 그 번호는 2019년에 바꾼 겁니다.' },
+            { t: '그 계정으로 판매된 11점의 대금 5천8백만 원이 제 옛 계좌로 들어왔다고요? 저는 그 계좌를 잊고 살았습니다.' },
+            { t: '11점에 5천8백만 원이면 한 점에 527만 원꼴이고, 30점이면 1억 5천8백만 원쯤 되겠지요. 그 계산을 해 봤다는 건 인정합니다. 하지만 제가 판 건 아닙니다.', clue: { type: 'red', tag: '과잉 세부 계산', title: '30점이면 1억 5천8백만 원이라는 계산', desc: '판매 대금 5천8백만 원과 11점이라는 수치를 놓고 한 점당 가격과 30점 합계를 스스로 계산합니다. 이익 규모를 이미 속으로 따져 본 흔적입니다.' } },
+            { t: '그 계좌에서 12월 20일에 2천만 원이 빠져나갔다고요? 저는 그 계좌의 카드가 어디 있는지도 모릅니다.', clue: { type: 'red', tag: '인출 부인', title: '2천만 원 인출을 모른다는 말', desc: '12월 20일 오후 2시 14분 그 계좌에서 현금 2천만 원이 인출됐고, ATM 영상에는 그와 체형과 옷차림이 같은 남성이 찍혀 있습니다.' } }
           ]},
           { sentences: [
-            { t: '저는 그날 밤 지하에 한 번만 내려갔습니다. 11시 20분에 부부가 계단으로 내려갔다는 옆집 세입자 말은 틀렸습니다.', clue: { type: 'red', tag: '행동 순서 모순', title: '한 번만 내려갔다는 말과 옆집 세입자의 진술', desc: '옆집 세입자는 11시 20분에 부부가 계단으로 내려가는 모습과 계량기함 앞에서 무언가 옮기는 소리를 들었다고 진술했습니다. 혼자 한 번만 내려갔다는 말과 어긋납니다.' } },
-            { t: '제 아내는 그 시간에 잤다고 합니다. 아내는 오후 9시에 잠들었습니다.' },
-            { t: '솔직히 세입자분들 짐은 소방서 기록으로 보험 처리하면 됩니다. 사람이 안 다쳤으면 된 거 아닙니까.', clue: { type: 'red', tag: '감정 분리', title: '세입자 피해를 보험 처리로만 언급', desc: '집을 잃은 세입자들의 처지를 보험 처리 문제로만 말하며 감정이 배제돼 있습니다. 화재 피해자로서의 반응으로는 지나치게 건조합니다.' } },
-            { t: '저는 그저 40년 가까이 된 건물을 지키려고 했던 사람입니다.' }
+            { t: '루체 측도 한 달 반 동안 재고 실사를 한 번 안 했습니다. 그렇게 관리를 안 해 놓고 왜 제가 책임을 져야 합니까.', clue: { type: 'red', tag: '피해자 탓 전가', title: '루체 측 실사 지연 탓', desc: '피해 브랜드의 관리 소홀을 먼저 탓하며 자신의 책임을 덜어내려 합니다. 실사 지연은 회사의 문제이지만, 23시 52분 반품 처리는 그의 계정으로 남아 있습니다.' } },
+            { t: '솔직히 그 가방들이 한 달 넘게 창고에서 잠자고 있는 게 아깝다는 생각은 했습니다. 하지만 손대지 않았습니다.' },
+            { t: '제 관리가 느슨했던 건 인정합니다. 재고 실사를 미루자는 말을 제가 먼저 꺼냈으니까요.', clue: { type: 'green', tag: 'CBCA: 부정적 자기 노출', title: '재고 실사 지연을 스스로 인정', desc: '자신에게 불리한 관리 소홀을 스스로 인정했습니다. 다만 이는 업무 태만의 문제이고 횡령 여부와는 별개입니다.' } }
           ]},
           { sentences: [
-            { t: '119 신고가 제 휴대폰으로 들어간 건 맞습니다.', clue: { type: 'green', tag: '불리한 사실 인정', title: '신고 번호가 자기 휴대폰임을 인정', desc: '신고가 자신의 번호로 이뤄졌다는 사실을 숨기지 않고 인정했습니다. 다만 신고 시각이 늦다는 점은 해소되지 않습니다.' } },
-            { t: '302호 세입자는 지난달 이사 갔고 그 뒤로 비어 있다는 건 임대차 서류로 확인될 겁니다.', clue: { type: 'green', tag: 'CBCA: 외부 검증 제시', title: '공실 상태를 임대차 서류로 확인', desc: '302호가 비어 있었다는 사실은 임대차 계약서로 확인됩니다. 이 부분은 그의 진술이 사실임을 보여 줍니다.' } },
-            { t: '아내가 보리를 안고 계단으로 내려가는 장면은 경비 아저씨도 보셨을 겁니다.', clue: { type: 'green', tag: 'CBCA: 비계획적 세부묘사', title: '강아지 보리를 안고 대피한 장면', desc: '경비원이 확인한 대피 장면과 맞는 세부입니다. 다만 화재 이후의 행동으로, 방화 여부와는 무관합니다.' } }
+            { t: '처음 경찰에서 박스가 5개라고 말했는데, 다시 세어 보니 6개가 맞습니다. 손을 베인 뒤라 그 대목만 기억이 흐릿했습니다.', clue: { type: 'green', tag: 'CBCA: 자기 교정', title: '박스를 5개에서 6개로 정정', desc: '자신에게 불리할 수 있는 수량을 스스로 정정했습니다. 6개라는 숫자는 도크 CCTV와 맞습니다. 다만 그 시간대 동선에 대한 설명은 여전히 비어 있습니다.' } },
+            { t: '다음 날 아침 7시에 폐기장에 다녀온 건 폐기장 CCTV와 폐기물 대장에 다 남아 있습니다.', clue: { type: 'green', tag: 'CBCA: 외부 검증 제시', title: '폐기장 CCTV와 폐기물 대장', desc: '폐기장 방문은 실제로 확인됩니다. 그러나 CCTV에는 빈 종이박스만 버리는 장면이 찍혀 있고, 사라진 가방 30점은 그 전에 이미 창고를 빠져나간 상태입니다.' } },
+            { t: '제 휴대폰과 승합차 열쇠도 다 넘겼습니다. 열어 보시면 다 나올 겁니다.' },
+            { t: '창고 사람들은 다들 알 겁니다. 제가 8년 동안 물건 하나 가져간 적이 없다는 걸요.' }
           ]},
           { sentences: [
-            { t: '교수님, 저는 불을 지른 사람이 아닙니다.' },
+            { t: '교수님, 저는 그 가방을 훔친 사람이 아닙니다.' },
             { t: '부탁드립니다. 다시 한 번 살펴봐 주십시오.' }
           ]}
         ],
-        analysis: '40년 가까이 된 빌라의 수리비 1억 2천과 보험금 3억 5천, 2억 원이 넘는 빚은 뚜렷한 경제적 동기입니다. 결정적인 것은 그가 공개되지 않은 계단 분전함 주변 시너 냄새를 먼저 말한 점, 발화점을 302호 주방으로 단정한 점, 화재 경보와 자신의 신고 사이의 공백, 사건 전날 밤 차를 멀리 옮긴 행동, 그리고 계량기함에서 부부를 봤다는 세입자 진술과 충돌하는 \'한 번만 내려갔다\'는 말입니다. 임대차 서류와 대피 장면 같은 사실 부분이 있어도 방화의 핵심 정황은 반박되지 않습니다.'
+        analysis: '8년 경력과 관리 소홀 인정, 손을 베인 세부, 폐기장 방문 같은 사실은 진술을 뒷받침합니다. 그러나 11시 20분에 나왔다는 말은 23시 38분 도크 CCTV와 23시 58분 출차 기록과 어긋나고, 도크의 승합차가 자기 차가 아니라는 해명은 번호판 기록과 충돌합니다. 공개되지 않은 반품 사유 \'포장 훼손\'을 먼저 말한 점, 반품 처리를 남의 계정 탓으로 돌린 점, 30점과 정확히 일치하는 가방이 올라온 셀리마켓 판매 계정이 그의 옛 번호인 점, 판매 대금 5천8백만 원이 들어온 옛 계좌에서 2천만 원이 인출된 점, 30점이면 1억 5천8백만 원이라는 계산까지 겹쳐 횡령이 분명합니다.'
       },
       {
         id: 'M02', diff: 'medium', num: 2,
@@ -1906,7 +1945,7 @@
         summary: '기억이 오락가락해 진술이 조금씩 달라지고, 신고도 5분이나 늦었습니다.',
         paragraphs: [
           { speaker: '수사관', sentences: [
-            { t: '12월 25일 0시가 조금 지난 무렵, 이 상가 2층 휴대폰 판매점에 강도가 들어 피해자가 다쳤습니다.' },
+            { t: '12월 25일 0시 40분 무렵, 이 상가 2층 휴대폰 판매점에 강도가 들어 피해자가 다쳤습니다.' },
             { t: '그 시간에 이 건물에 배달을 왔던 기사님이 목격자이자 용의자로 지목돼 조사에 응해 주셨습니다.' }
           ]},
           { speaker: '유성진', sentences: [
@@ -1989,7 +2028,7 @@
           ]},
           { sentences: [
             { t: '12월 16일 오후 3시, 작품 촬영과 디지털 아카이빙 작업이 있었습니다.' },
-            { t: '저는 3시 12분까지 영상 세팅을 했고, 3시 27분에 수장고에서 나왔습니다.' },
+            { t: '저는 3시 12분까지 영상 세팅을 마치고 촬영실로 돌아왔습니다.' },
             { t: '수장고 출입은 2인 1조로, 열쇠는 제가, 비밀번호는 조수가 입력합니다.' },
             { t: '그 15분 사이 저는 3시 15분부터 3시 30분까지 CCTV 모니터를 확인하고 있었습니다. 화면에 이상이 있나 계속 봤습니다.', clue: { type: 'red', tag: '객관적 기록과 불일치(출입 로그)', title: '모니터를 봤다는 말과 15시 21분 수장고 출입 기록', desc: '수장고 전자 출입 로그에는 그의 카드로 15시 21분에 문이 열리고 15시 34분에 나온 기록이 남아 있습니다. 모니터 앞에 있었다는 말과 충돌합니다.' } },
             { t: '조수는 그때 다른 층에 있었습니다.' }
@@ -2097,7 +2136,7 @@
             { t: '부탁드립니다. 그날 밤 제가 한 일을 다시 한 번 봐 주십시오.' }
           ]}
         ],
-        analysis: '빚 1억 8천만 원과 화재보험 2억 5천만 원, 현장에 있던 유일한 성인, 보일러실 열쇠 소지는 의심을 살 만합니다. 그러나 그녀는 화재 특약을 오히려 줄였고, 다음 달 매매 계약과 계약금까지 받은 상태였으며, 전기 기사가 누전 차단기 교체를 권고한 카카오톡이 지난달에 남아 있습니다. 119 신고는 옆집 전화로 들어왔고, 손님들은 그녀가 201호부터 두드려 모두를 깨운 것을 확인해 줍니다. 시각이 흔들려도 대피 순서와 한 행동은 한 번도 바뀌지 않았습니다.'
+        analysis: '빚 1억 8천만 원과 화재보험 2억 5천만 원, 건물 안에서 잠을 잔 사람들, 보일러실 열쇠 소지는 의심을 살 만합니다. 그러나 그녀는 화재 특약을 오히려 줄였고, 다음 달 매매 계약과 계약금까지 받은 상태였으며, 전기 기사가 누전 차단기 교체를 권고한 카카오톡이 지난달에 남아 있습니다. 119 신고는 옆집 전화로 들어왔고, 손님들은 그녀가 201호부터 두드려 모두를 깨운 것을 확인해 줍니다. 시각이 흔들려도 대피 순서와 한 행동은 한 번도 바뀌지 않았습니다.'
       },
       {
         id: 'H06', diff: 'hard', num: 9,
@@ -2316,6 +2355,88 @@
       hard: { title: '상 / 심화 사건 파일', desc: '고지능 기만 진술과 불완전하지만 진실된 무고자의 진술을 가려내는 10편입니다.' }
     };
 
+    // ==================== 난이도별 등급 카드 ====================
+    const RANK_TIERS = [
+      { name: '학부생', min: 0, max: 3, range: '0~3' },
+      { name: '석사', min: 4, max: 6, range: '4~6' },
+      { name: '박사', min: 7, max: 8, range: '7~8' },
+      { name: '전문 프로파일러', min: 9, max: 10, range: '9~10' }
+    ];
+
+    function getDiffRank(diff) {
+      const list = CASES.filter(c => c.diff === diff);
+      const total = list.length;
+      const solvedList = list.map(c => state.solved[c.id]).filter(Boolean);
+      const done = solvedList.length;
+      const correct = solvedList.filter(s => s.correct).length;
+      const wrong = done - correct;
+      let tier = null;
+      let nextNeed = 0;
+      let nextName = '';
+      if (done === 0) {
+        nextNeed = 1;
+        nextName = '학부생';
+      } else {
+        tier = RANK_TIERS.find(t => correct >= t.min && correct <= t.max) || RANK_TIERS[RANK_TIERS.length - 1];
+        const idx = RANK_TIERS.indexOf(tier);
+        if (idx < RANK_TIERS.length - 1) {
+          nextNeed = RANK_TIERS[idx + 1].min - correct;
+          nextName = RANK_TIERS[idx + 1].name;
+        }
+      }
+      return { total, done, correct, wrong, tier, nextNeed, nextName };
+    }
+
+    function renderRankCard() {
+      const r = getDiffRank(currentDiff);
+      const donePct = Math.round((r.done / r.total) * 100);
+      const correctPct = Math.round((r.correct / r.total) * 100);
+      const rate = r.done ? Math.round((r.correct / r.done) * 100) : 0;
+
+      document.getElementById('rankLabel').textContent = r.tier ? r.tier.name : '측정 대기';
+      document.getElementById('rankDoneTag').textContent = `완료 ${r.done} / ${r.total}`;
+      document.getElementById('rankCorrect').textContent = r.correct;
+      document.getElementById('rankDone').textContent = r.done;
+      document.getElementById('rankRate').textContent = `정답률 ${rate}% (정답 ${r.correct} / 완료 ${r.done})`;
+      document.getElementById('rankCorrectBarLabel').textContent = r.correct;
+      document.getElementById('rankDoneBar').style.width = donePct + '%';
+      document.getElementById('rankCorrectBar').style.width = correctPct + '%';
+
+      let hint = '';
+      let nextText = '';
+      if (r.done === 0) {
+        hint = '사건 1편을 완료하면 첫 등급(학부생)이 나옵니다.';
+        nextText = '다음 등급까지 완료 1편';
+      } else if (!r.nextName) {
+        hint = '이 난이도 구간을 모두 통과했습니다. 최고 등급입니다.';
+        nextText = '최고 등급 달성';
+      } else {
+        const remaining = r.total - r.done;
+        const nextTier = RANK_TIERS.find(t => t.name === r.nextName);
+        hint = `${r.total}편 중 정답 ${r.correct}편, 완료 ${r.done}편입니다. 다음 등급은 ${r.nextName}(${nextTier ? nextTier.range : ''}).`;
+        if (r.nextNeed > remaining) {
+          nextText = `다음 등급까지 ${r.nextNeed}편, 남은 사건 ${remaining}편`;
+        } else {
+          nextText = `다음 등급까지 ${r.nextNeed}편 남음`;
+        }
+      }
+      document.getElementById('rankHint').textContent = hint;
+      document.getElementById('rankNext').textContent = nextText;
+
+      document.getElementById('rankTiers').innerHTML = RANK_TIERS.map(t => {
+        const active = r.tier && r.tier.name === t.name;
+        const box = active
+          ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40'
+          : 'border-stone-200 dark:border-zinc-800 bg-stone-50/60 dark:bg-zinc-950/40';
+        const nameCls = active ? 'text-emerald-700 dark:text-emerald-300' : 'text-stone-600 dark:text-zinc-300';
+        const rangeCls = active ? 'text-emerald-600/80 dark:text-emerald-400/80' : 'text-stone-400 dark:text-zinc-500';
+        return `<div class="rounded-lg border ${box} px-2 py-1.5 text-center leading-tight">
+          <div class="text-[11px] font-bold ${nameCls}">${t.name}</div>
+          <div class="text-[10px] font-semibold ${rangeCls} mt-0.5">정답 ${t.range}</div>
+        </div>`;
+      }).join('');
+    }
+
     function setDiffTab(diff) {
       currentDiff = diff;
       document.querySelectorAll('.diff-tab').forEach(btn => {
@@ -2339,6 +2460,7 @@
 
       document.getElementById('listTitle').textContent = DIFF_INFO[currentDiff].title;
       document.getElementById('listDesc').textContent = DIFF_INFO[currentDiff].desc;
+      renderRankCard();
 
       const grid = document.getElementById('caseGrid');
       const filtered = CASES.filter(c => c.diff === currentDiff);
