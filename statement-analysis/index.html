@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>진술 분석실 — 프로파일러의 편지</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"NanumSquareNeo"', '"Apple SD Gothic Neo"', 'sans-serif'],
+            serif: ['"Nanum Myeongjo"', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- 네이버 무료 폰트: 나눔스퀘어 네오 (UI) & 나눔명조 (편지/대화 본문) -->
+  <link rel="preconnect" href="https://hangeul.pstatic.net" />
+  <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css" rel="stylesheet" />
+  <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-myeongjo.css" rel="stylesheet" />
+
+  <style>
+    /* 사파리 및 모바일 최적화 */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'NanumSquareNeo', 'Apple SD Gothic Neo', sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* 상단 고정 헤더 백드롭 블러 (사파리 대응) */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    /* 문장 인터랙션 스타일 */
+    .statement-sentence {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 2px 4px;
+      margin: 0 -2px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+      display: inline;
+      line-height: 1.95;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .statement-sentence:hover {
+      background-color: rgba(148, 163, 184, 0.18);
+    }
+
+    /* Red Flag 표시 */
+    .mark-red {
+      background-color: rgba(239, 68, 68, 0.18) !important;
+      box-shadow: inset 0 -2px 0 rgba(220, 38, 38, 0.7);
+    }
+    .dark .mark-red {
+      background-color: rgba(248, 113, 113, 0.22) !important;
+      box-shadow: inset 0 -2px 0 rgba(248, 113, 113, 0.85);
+    }
+
+    /* Green Mark 표시 */
+    .mark-green {
+      background-color: rgba(16, 185, 129, 0.18) !important;
+      box-shadow: inset 0 -2px 0 rgba(5, 150, 105, 0.7);
+    }
+    .dark .mark-green {
+      background-color: rgba(52, 211, 153, 0.20) !important;
+      box-shadow: inset 0 -2px 0 rgba(52, 211, 153, 0.85);
+    }
+
+    /* 제출 후 실제 단서 표시 (여러 줄로 줄바꿈돼도 깨지지 않게 clone) */
+    .reveal-clue-red {
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      background-color: rgba(239, 68, 68, 0.14) !important;
+      border-bottom: 2px dotted rgba(220, 38, 38, 0.9);
+      border-radius: 4px;
+      padding-bottom: 1px;
+    }
+    .dark .reveal-clue-red {
+      background-color: rgba(248, 113, 113, 0.22) !important;
+      border-bottom-color: rgba(248, 113, 113, 0.95);
+    }
+    .reveal-clue-green {
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      background-color: rgba(16, 185, 129, 0.14) !important;
+      border-bottom: 2px dotted rgba(5, 150, 105, 0.9);
+      border-radius: 4px;
+      padding-bottom: 1px;
+    }
+    .dark .reveal-clue-green {
+      background-color: rgba(52, 211, 153, 0.22) !important;
+      border-bottom-color: rgba(52, 211, 153, 0.95);
+    }
+
+    /* 스크롤바 숨김 (모바일 탭 가로 스크롤) */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 부드러운 페이드인 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen antialiased">
+
+  <!-- 상단 고정 헤더: 로고, 난이도 탭 3개, 도구함 -->
+  <header class="sticky-header bg-stone-50/90 dark:bg-zinc-950/90 border-b border-stone-200 dark:border-zinc-800">
+    <div class="max-w-4xl mx-auto px-4 pt-3 pb-2">
+      <div class="flex items-center justify-between gap-3 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-stone-900 dark:bg-zinc-100 text-stone-50 dark:text-zinc-900 flex items-center justify-center font-bold text-sm shrink-0">
+            SA
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">진술 분석실</h1>
+            <p class="text-[11px] text-stone-500 dark:text-zinc-400 truncate">Statement Analysis / 프로파일링 훈련</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="scoreBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-200/80 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300">
+            완료 0 / 30
+          </span>
+          <button id="themeToggle" type="button" aria-label="테마 전환"
+            class="p-2 rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors text-xs">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 상단 3개 난이도 탭 -->
+      <nav class="grid grid-cols-3 gap-1.5 bg-stone-200/70 dark:bg-zinc-900 p-1 rounded-xl" role="tablist">
+        <button data-diff="easy" role="tab"
+          class="diff-tab py-2 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all">
+          하 / 기초 (10)
+        </button>
+        <button data-diff="medium" role="tab"
+          class="diff-tab py-2 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all">
+          중 / 실전 (10)
+        </button>
+        <button data-diff="hard" role="tab"
+          class="diff-tab py-2 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all">
+          상 / 심화 (10)
+        </button>
+      </nav>
+    </div>
+
+    <!-- 마킹 도구 바 (사건 뷰에서만 활성화) -->
+    <div id="toolBar" class="hidden border-t border-stone-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-zinc-900/85">
+      <div class="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2 flex-wrap">
+        <div id="toolButtons" class="flex items-center gap-1.5">
+          <button id="toolRed" type="button"
+            class="tool-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 border transition-all">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Red Flag
+          </button>
+          <button id="toolGreen" type="button"
+            class="tool-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 border transition-all">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Green Mark
+          </button>
+          <button id="toolErase" type="button"
+            class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 border transition-all">
+            지우기
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-[11px] text-stone-500 dark:text-zinc-400">
+          <span>Red <strong id="redCount" class="text-red-600 dark:text-red-400">0</strong></span>
+          <span>/</span>
+          <span>Green <strong id="greenCount" class="text-emerald-600 dark:text-emerald-400">0</strong></span>
+          <button id="backToListBtn" type="button"
+            class="ml-2 px-2.5 py-1 rounded-md border border-stone-300 dark:border-zinc-700 text-stone-700 dark:text-zinc-200 font-semibold hover:bg-stone-100 dark:hover:bg-zinc-800">
+            목록
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-4xl mx-auto px-4 py-5 pb-20">
+
+    <!-- 1. 사건 목록 뷰 -->
+    <section id="listView" class="animate-fade-in">
+      <div class="mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 id="listTitle" class="text-lg font-bold tracking-tight">중 / 실전 사건 파일</h2>
+          <p id="listDesc" class="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">
+            문장을 터치해 Red Flag(의심) 또는 Green Mark(신뢰)를 자유롭게 표시한 뒤 진범 여부를 판정하세요.
+          </p>
+        </div>
+        <button id="resetProgressBtn" type="button"
+          class="text-[11px] text-stone-400 hover:text-stone-600 dark:hover:text-zinc-200 underline self-start sm:self-auto">
+          기록 초기화
+        </button>
+      </div>
+
+      <div id="caseGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- JS로 10개 카드 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 2. 사건 분석 뷰 -->
+    <section id="detailView" class="hidden animate-fade-in">
+      <!-- 사건 헤더 카드 -->
+      <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-4 sm:p-5 mb-4 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span id="caseBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-900"></span>
+          <span id="caseFormat" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300"></span>
+          <span id="caseSolvedTag" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+        </div>
+        <h2 id="caseTitle" class="text-lg sm:text-xl font-bold tracking-tight mb-1.5"></h2>
+        <p id="caseMeta" class="text-xs text-stone-500 dark:text-zinc-400 leading-relaxed"></p>
+      </div>
+
+      <!-- 안내 배너 -->
+      <div class="rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 px-4 py-2.5 mb-4 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+        <strong>분석 안내:</strong> 상단의 도구를 선택한 뒤 아래 문장을 클릭(터치)해 자유롭게 표시하세요. 표시하는 즉시 정답 여부는 알려주지 않으며, 판정을 제출하면 내가 표시한 문장이 실제 단서였는지 해설에서 확인할 수 있습니다.
+      </div>
+
+      <!-- 편지 / 대화 본문 -->
+      <article id="statementContainer"
+        class="rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-5 sm:p-8 shadow-sm font-serif text-[15.5px] sm:text-[16.5px] text-stone-800 dark:text-zinc-200 space-y-5">
+        <!-- JS로 문장 렌더링 -->
+      </article>
+
+      <!-- 판정 제출 패널 -->
+      <div id="verdictPanel" class="mt-6 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-5 shadow-sm">
+        <h3 class="text-sm font-bold mb-1">프로파일러 최종 판정</h3>
+        <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">이 진술의 주인공은 정말 억울한 누명을 쓴 것일까요, 아니면 진범일까요?</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <button id="btnGuilty" type="button"
+            class="verdict-choice py-3.5 px-4 rounded-xl border-2 border-stone-200 dark:border-zinc-700 font-bold text-sm hover:border-red-400 dark:hover:border-red-500 transition-all flex items-center justify-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+            진범이다 (유죄 / 기만)
+          </button>
+          <button id="btnInnocent" type="button"
+            class="verdict-choice py-3.5 px-4 rounded-xl border-2 border-stone-200 dark:border-zinc-700 font-bold text-sm hover:border-emerald-400 dark:hover:border-emerald-500 transition-all flex items-center justify-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            무고하다 (무죄 / 진실)
+          </button>
+        </div>
+
+        <button id="submitVerdictBtn" type="button" disabled
+          class="w-full py-3.5 rounded-xl bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-bold text-sm disabled:opacity-35 disabled:cursor-not-allowed transition-opacity">
+          판정 제출 및 단서 해설 확인
+        </button>
+      </div>
+
+      <!-- 결과 및 상세 해설 섹션 -->
+      <div id="resultPanel" class="hidden mt-6 space-y-4 animate-fade-in">
+        <div id="resultBanner" class="rounded-2xl p-5 border"></div>
+
+        <!-- 내가 표시한 문장 vs 실제 단서 비교 -->
+        <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-5 shadow-sm">
+          <h3 class="text-sm font-bold mb-3">내가 표시한 마킹 검증</h3>
+          <div id="markSummary" class="grid grid-cols-3 gap-2 text-center mb-4"></div>
+          <h4 class="text-xs font-bold text-stone-500 dark:text-zinc-400 uppercase tracking-wider mb-2.5">핵심 진술 단서 해설</h4>
+          <div id="clueList" class="space-y-3"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-5 shadow-sm">
+          <h3 class="text-sm font-bold mb-2">사건 모티브 및 총평</h3>
+          <p id="caseAnalysis" class="text-xs sm:text-sm text-stone-700 dark:text-zinc-300 leading-relaxed"></p>
+        </div>
+
+        <div class="flex gap-3">
+          <button id="retryCaseBtn" type="button"
+            class="flex-1 py-3 rounded-xl border border-stone-300 dark:border-zinc-700 font-bold text-xs sm:text-sm hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors">
+            이 사건 다시 보기
+          </button>
+          <button id="nextCaseBtn" type="button"
+            class="flex-1 py-3 rounded-xl bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity">
+            다음 사건으로
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 기록 초기화 확인 모달 -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 dark:bg-black/70 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="w-full max-w-xs rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-5 shadow-xl">
+      <h3 id="resetModalTitle" class="text-sm font-bold mb-1.5">기록을 모두 초기화할까요?</h3>
+      <p class="text-xs text-stone-500 dark:text-zinc-400 leading-relaxed mb-4">완료한 판정과 임시 마킹이 모두 삭제되며, 되돌릴 수 없습니다.</p>
+      <div class="flex gap-2">
+        <button id="resetCancelBtn" type="button"
+          class="flex-1 py-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 text-xs font-bold hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors">취소</button>
+        <button id="resetConfirmBtn" type="button"
+          class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition-colors">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 커스텀 알림 토스트 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-stone-900/95 dark:bg-zinc-100/95 text-white dark:text-zinc-900 text-xs font-semibold shadow-lg pointer-events-none"></div>
+
+  <script>
+    /**
+     * 사건 데이터베이스 (하 10 / 중 10 / 상 10 = 총 30편)
+     * - actual: 'guilty' (진범) | 'innocent' (무고)
+     * - 난이도별로 진범 5편 / 무고 5편을 유지하되, 배열 순서는 예측할 수 없게 섞고 num을 순서에 맞게 재배치함
+     * - paragraphs: 문단 배열 (대화형은 speaker 필드 포함)
+     *   각 문장은 { t: "문장", clue: null | { type: "red"|"green", title: "단서명", desc: "해설" } }
+     */
+    const CASES = [
+      {
+        id: 'E02', diff: 'easy', num: 1,
+        title: '비 오는 날의 뺑소니 의심',
+        format: '경찰 조사 대화',
+        sender: '정수현 (34세, 직장인)',
+        motif: '차량 훼손 오인 및 일관된 진술 모티브',
+        actual: 'innocent',
+        summary: '그날 밤 골목을 지나간 건 맞지만, 사고를 낸 기억이 전혀 없습니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '지난 화요일 밤 10시경, 역삼동 골목에서 보행자를 치고 간 흰색 승용차가 있습니다. 선생님 차와 차종이 같습니다.' }
+          ]},
+          { speaker: '정수현', sentences: [
+            { t: '네, 그 시간대에 그 골목을 지나간 건 맞습니다.', clue: { type: 'red', title: '현장 통과 사실의 시인', desc: '사고 시각에 그 골목을 지나갔다는 점은 가장 의심스러운 정황입니다. 다만 이를 숨기지 않고 곧바로 인정한 뒤 검증 수단을 제시합니다.' } },
+            { t: '퇴근길에 비가 많이 와서 평소보다 천천히 운전했습니다.', clue: { type: 'green', title: '불리할 수 있는 사실의 솔직한 인정', desc: '현장 통과 사실을 숨기거나 회피하지 않고 시간대와 경로를 곧바로 인정합니다.' } }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '오른쪽 범퍼에 긁힌 자국이 있던데요.' }
+          ]},
+          { speaker: '정수현', sentences: [
+            { t: '그건 지난주 토요일 아파트 지하주차장 기둥에 긁힌 겁니다.' },
+            { t: '당시 관리실에 CCTV 확인 요청도 해뒀고, 보험사 수리 견적 문자도 제 휴대폰에 그대로 있습니다.', clue: { type: 'green', title: '검증 가능한 객관적 근거 제시', desc: '막연한 우연이 아니라 제3자(관리실)와 외부 기록(보험사 문자)으로 즉시 확인 가능한 근거를 제시합니다.' } },
+            { t: '블랙박스 SD카드도 지금 바로 제출하겠습니다. 확인해 주십시오.' }
+          ]}
+        ],
+        analysis: '무고한 진술의 전형입니다. 시간대와 경로를 솔직하게 인정하고, 의혹을 해소할 수 있는 외부의 객관적 검증 수단(관리실 기록, 문자, 블랙박스)을 적극적으로 제공합니다. 현장을 지나갔다는 점 자체는 의심스럽게 보일 수 있지만, 숨기지 않았다는 태도가 오히려 신뢰를 뒷받침합니다.'
+      },
+      {
+        id: 'E05', diff: 'easy', num: 2,
+        title: '아파트 지하주차장 방화',
+        format: '수감자 편지',
+        sender: '김태우 (41세, 입주민)',
+        motif: '현장 재방문 및 불필요한 변명 모티브',
+        actual: 'guilty',
+        summary: '쓰레기를 버리러 내려갔다가 라이터를 챙긴 것뿐, 불은 붙이지 않았습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '안녕하십니까. 저는 103동 지하주차장 폐지 더미에 불을 질렀다는 혐의를 받고 있습니다.' },
+            { t: '저는 평소에도 불을 무서워하는 사람입니다.' }
+          ]},
+          { sentences: [
+            { t: '그날 밤 11시쯤 쓰레기를 버리러 내려갔고, 라이터를 챙기긴 했지만 불은 안 붙였습니다.' },
+            { t: '원래 제 주머니에 라이터가 두 개 있었는데, 그중 하나가 폐지 더미 근처에서 발견됐다고 합니다.', clue: { type: 'red', title: '과도한 우연의 설정', desc: '범행 도구가 하필 본인의 것인 상황을 해명하기 위해 부자연스러운 설명을 이어갑니다.' } }
+          ]},
+          { sentences: [
+            { t: '제가 만약 불을 질렀다면 바로 도망갔겠지요.' },
+            { t: '하지만 저는 1층까지 올라갔다가 다시 내려와서 불이 잘 붙... 아니, 잘 꺼졌는지 확인했습니다.', clue: { type: 'red', title: '말실수(Slip of the tongue)', desc: '"불이 잘 붙었는지"라는 본심이 순간적으로 튀어나온 뒤 급히 수정했습니다.' } }
+          ]}
+        ],
+        analysis: '방화범들이 보이는 전형적인 "현장 재확인" 행동과 결정적 말실수가 드러난 기초 사례입니다.'
+      },
+      {
+        id: 'E01', diff: 'easy', num: 3,
+        title: '새벽 편의점 금고 절도',
+        format: '수감자 편지',
+        sender: '최민재 (28세, 야간 아르바이트생)',
+        motif: '내부자 절도 및 시간 모순 진술 모티브',
+        actual: 'guilty',
+        summary: '저는 새벽 3시쯤 잠깐 졸았는데 누가 와서 금고를 털어간 것 같습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '교수님, 저는 야간 알바를 하며 열심히 살아온 최민재입니다.' },
+            { t: '어젯밤 편의점 금고에서 현금 300만 원이 사라졌는데, 사장님이 저를 의심합니다.' }
+          ]},
+          { sentences: [
+            { t: '저는 새벽 2시 50분쯤 너무 졸려서 카운터 뒤 창고에서 잠깐 눈을 붙였습니다.' },
+            { t: '깨어 보니 3시 30분이었고, 뒷문이 활짝 열려 있었습니다.', clue: { type: 'green', title: '현장 상태의 담담한 인정', desc: '뒷문이 활짝 열려 있었다는 불리한 현장 상황을 얼버무리지 않고 그대로 말합니다. 다만 이 인정만으로는 다른 모순을 상쇄하지 못합니다.' } },
+            { t: '그 사이 파란 모자를 쓴 남자가 들어와서 금고 비밀번호를 누르고 돈을 챙겨 간 게 분명합니다.', clue: { type: 'red', title: '직접 보지 못한 사실의 단정', desc: '창고에서 자고 있었다면서 침입자의 모자 색깔과 비밀번호를 누른 행위까지 구체적으로 단정하고 있습니다.' } }
+          ]},
+          { sentences: [
+            { t: '제가 훔쳤다면 CCTV 선을 먼저 뽑았겠지요.' },
+            { t: '하지만 저는 그날 밤 창고 안에서만 잤고, 금고 근처엔 얼씬도 안 했습니다.' },
+            { t: '다만 창고에서 나오다가 실수로 금고 손잡이를 건드려서 제 지문이 묻었을 수는 있습니다.', clue: { type: 'red', title: '사후 알리바이(보험성 변명)', desc: '금고 근처에 얼씬도 안 했다고 말한 직후, 지문 검출 가능성을 미리 차단하려는 모순된 변명을 덧붙였습니다.' } }
+          ]}
+        ],
+        analysis: '기초적인 진술 모순 사례입니다. 본인이 자고 있었다는 시간대의 범행 장면을 구체적으로 묘사하고, 불리한 증거(지문)를 선제적으로 합리화하는 전형적인 기만 패턴입니다. 뒷문이 열려 있었다는 사실을 담담히 인정하는 대목은 사실로 보이지만, 핵심 단서의 무게를 덜어 주지는 못합니다.'
+      },
+      {
+        id: 'E06', diff: 'easy', num: 4,
+        title: '카페 현금봉투 실종',
+        format: '경찰 조사 대화',
+        sender: '송예은 (27세, 매니저)',
+        motif: '내부 관리 실수 오인 모티브',
+        actual: 'innocent',
+        summary: '마감 정산 후 봉투를 금고 맨 안쪽에 넣은 걸 깜빡 말씀 못 드렸을 수 있습니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '점주가 마감 매출 봉투가 없어졌다고 신고했습니다. 마지막으로 만진 분이 송예은 씨죠?' }
+          ]},
+          { speaker: '송예은', sentences: [
+            { t: '네, 제가 마감 정산을 했습니다. 그런데 그날은 봉투가 두꺼워서 금고 아래쪽 칸막이 뒤에 세워뒀습니다.', clue: { type: 'green', title: '구체적이고 일관된 기억', desc: '봉투를 둔 위치를 당시 상황(봉투가 두꺼웠음)과 함께 자연스럽게 기억합니다.' } }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '점주는 거기 없다고 하던데요.' }
+          ]},
+          { speaker: '송예은', sentences: [
+            { t: '아, 혹시 제가 마감 일지에 메모를 빠뜨렸을까요? 점주님과 통화해서 금고 서랍 뒤편을 같이 확인해보고 싶습니다.' },
+            { t: '주방 쪽 CCTV에 제가 금고에 넣는 모습까지 찍혀 있을 겁니다.', clue: { type: 'green', title: 'CCTV 확인 적극 요청', desc: 'CCTV의 존재를 회피하지 않고 오히려 스스로 확인을 요청합니다.' } }
+          ]}
+        ],
+        analysis: '억울한 오해 상황에서 방어적 분노보다는 사실 확인에 집중하며 CCTV와 현장 재확인을 적극적으로 제안하는 진실된 태도입니다.'
+      },
+      {
+        id: 'E07', diff: 'easy', num: 5,
+        title: '중고거래 빈 상자 사기',
+        format: '수감자 편지',
+        sender: '윤성호 (30세, 판매자)',
+        motif: '배송 과정 책임 전가 모티브',
+        actual: 'guilty',
+        summary: '저는 분명히 최신형 태블릿을 넣어 보냈습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '구매자가 상자 안에 생수병 두 개만 들어 있었다며 저를 사기죄로 고소했습니다.' },
+            { t: '아마 택배 물류센터 직원이 중간에 뜯어서 바꿔치기한 것 같습니다.', clue: { type: 'red', title: '비현실적 제3자 책임 전가', desc: '구체적 정황 없이 막연하게 제3자(물류센터 직원)가 생수병으로 바꿔치기했다고 주장합니다.' } }
+          ]},
+          { sentences: [
+            { t: '제가 보낼 때는 분명히 1.5kg이 넘게 나갔습니다.' },
+            { t: '다만 접수 영수증은 실수로 찢어버렸고, 포장할 때 찍은 사진도 휴대폰 용량이 부족해서 방금 지웠습니다.', clue: { type: 'red', title: '유리한 증거의 동시 소실', desc: '영수증과 사진처럼 자신을 무죄로 만들어줄 증거가 모두 하필 사라졌다고 주장합니다.' } }
+          ]}
+        ],
+        analysis: '자신에게 유리한 핵심 증거들이 동시에 없어졌다고 말하고, 비현실적인 제3자의 개입을 주장하는 전형적인 기만 구조입니다.'
+      },
+      {
+        id: 'E04', diff: 'easy', num: 6,
+        title: '독서실 노트북 분실 사건',
+        format: '경찰 조사 대화',
+        sender: '한지민 (25세, 취준생)',
+        motif: '오인 지목 사건 모티브',
+        actual: 'innocent',
+        summary: '옆자리 분과 같은 가방을 들고 있어 오해가 생긴 것 같습니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: 'CCTV를 보니 피해자가 자리를 비운 사이 본인 자리에서 급히 짐을 싸서 나가더군요.' }
+          ]},
+          { speaker: '한지민', sentences: [
+            { t: '맞습니다. 5시 20분에 면접 스터디가 있어서 급하게 나갔습니다.', clue: { type: 'red', title: 'CCTV 속 급한 이탈 장면', desc: '피해자가 자리를 비운 사이 급히 짐을 챙겨 나갔다는 점은 누구보다 의심받기 쉬운 정황입니다. 다만 약속 시각과 오해 경위를 구체적으로 해명합니다.' } },
+            { t: '제 노트북 파우치가 피해자분 것과 똑같은 회색이라 오해하신 것 같습니다.', clue: { type: 'green', title: '자연스러운 상황 설명', desc: '급하게 나간 이유와 오해의 원인을 과장 없이 담백하게 설명합니다.' } }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '지금 가지고 있는 노트북을 보여줄 수 있나요?' }
+          ]},
+          { speaker: '한지민', sentences: [
+            { t: '네, 여기 있습니다. 제 대학 동기들과 찍은 사진이 바탕화면에 있고, 작년 구매 영수증 메일도 있습니다.', clue: { type: 'green', title: '즉각적인 소유권 입증 협조', desc: '망설임이나 방어적 반문 없이 즉시 검증에 응합니다.' } },
+            { t: '독서실 출입 카드를 찍고 나간 뒤 5시 35분에 카페에서 결제한 내역도 있습니다.' }
+          ]}
+        ],
+        analysis: '감정적 과잉 방어나 책임 전가 없이, 본인의 동선과 물건의 소유권을 즉시 검증 가능한 자료로 차분하게 소명하고 있습니다. 급하게 자리를 떴다는 점은 의심스럽게 보일 수 있지만, 약속 시각과 결제 내역이 이를 해소합니다.'
+      },
+      {
+        id: 'E10', diff: 'easy', num: 7,
+        title: '공방 고가 장비 파손 사건',
+        format: '수감자 편지',
+        sender: '조은서 (29세, 수강생)',
+        motif: '기계 노후화 오인 사건 모티브',
+        actual: 'innocent',
+        summary: '제가 쓸 때는 이미 이상한 소리가 났고, 바로 강사님께 보고했습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 지난주 도예 공방의 가마가 고장 난 일로 제가 배상 요구를 받고 있습니다.' },
+            { t: '그날 오후 2시에 전원을 켰을 때부터 평소와 다른 타는 냄새가 났습니다.' }
+          ]},
+          { sentences: [
+            { t: '그래서 무서운 마음에 곧바로 전원을 끄고 강사님께 카톡으로 상황을 보냈습니다.', clue: { type: 'green', title: '사고 직후 즉각적인 보고', desc: '책임을 회피하려는 사람과 달리 즉시 제3자(강사)에게 상황을 알린 기록이 존재합니다.' } },
+            { t: '그때 다른 수강생 두 분도 옆에서 같이 냄새를 맡고 저보고 끄라고 하셨습니다.', clue: { type: 'green', title: '복수의 현장 목격자', desc: '동석한 목격자들의 존재를 구체적으로 제시합니다.' } }
+          ]},
+          { sentences: [
+            { t: '제 부주의로 고장 낸 게 아니라는 걸 증명할 카톡 기록을 그대로 보관 중입니다.' }
+          ]}
+        ],
+        analysis: '사건 발생 당시의 행동(전원 차단 및 즉시 보고)과 검증 가능한 증거(카톡, 목격자)가 일치하는 전형적인 무고 진술입니다.'
+      },
+      {
+        id: 'E09', diff: 'easy', num: 8,
+        title: '식당 식자재 창고 침입',
+        format: '수감자 편지',
+        sender: '오준혁 (33세, 전 직원)',
+        motif: '사적 원한 부인 및 감정 누수 모티브',
+        actual: 'guilty',
+        summary: '해고당한 건 아무렇지도 않았고, 그날 밤 산책하다 지나갔을 뿐입니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '전 직장 사장이 저를 창고 유리창을 깬 범인으로 지목했습니다.' },
+            { t: '저는 저번 달에 부당하게 쫓겨났지만 사장에게 아무런 원한이 없습니다. 정말입니다.', clue: { type: 'red', title: '과도한 감정 부인', desc: '"부당하게 쫓겨났다"고 분노를 드러내면서 바로 "아무런 원한이 없다. 정말입니다."라며 모순된 강조를 합니다.' } }
+          ]},
+          { sentences: [
+            { t: '그날 밤 새벽 2시에 식당 골목을 걸은 건 맞지만, 그냥 잠이 안 와서 산책한 겁니다.', clue: { type: 'green', title: '현장 인근 통행 사실의 인정', desc: '새벽 2시에 식당 골목을 걸었다는 불리한 사실을 숨기지 않고 인정합니다. 다만 산책이라는 설명은 뒤따르는 적대감 표현과 맞물려 설득력이 떨어집니다.' } },
+            { t: '저는 절대 돌을 던지지 않았고, 유리창이 깨진 걸 본 적도 없습니다.' },
+            { t: '그런데 어차피 그 인간 식당은 망해야 싸... 아니, 제가 할 말은 아닙니다만 저는 결백합니다.', clue: { type: 'red', title: '적대감의 직접적 누수', desc: '원한이 없다는 주장과 달리 피해자를 "그 인간"이라 지칭하며 강한 적대감을 드러냅니다.' } }
+          ]}
+        ],
+        analysis: '자신의 분노를 숨기려 하지만 "부당하게 쫓겨났다", "그 인간" 같은 표현을 통해 범행 동기와 적대감이 그대로 새어 나오는 사례입니다. 현장 인근을 지나갔다는 사실을 솔직히 인정하는 대목은 사실로 보이지만, 잠이 안 와서 산책했다는 설명은 앞뒤의 적대감과 어울리지 않습니다.'
+      },
+      {
+        id: 'E08', diff: 'easy', num: 9,
+        title: '학원 강사 시험지 유출 의혹',
+        format: '경찰 조사 대화',
+        sender: '강민석 (36세, 수학 강사)',
+        motif: '기출문제 적중 오해 모티브',
+        actual: 'innocent',
+        summary: '작년 인근 고등학교 기출문제를 숫자만 바꿔 직접 변형한 것입니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '모의고사 마지막 두 문제가 학교 기말고사와 거의 똑같습니다. 학교 교사와 아는 사이입니까?' }
+          ]},
+          { speaker: '강민석', sentences: [
+            { t: '전혀 모릅니다. 그 두 문제는 작년 인근 고등학교 기출문제를 숫자만 바꿔서 제가 직접 변형한 겁니다.' },
+            { t: '한 달 전 학원 커뮤니티에 올린 프린트 파일 작성 기록과 이메일 발송 내역을 그대로 드릴 수 있습니다.', clue: { type: 'green', title: '사전 기록의 존재', desc: '시험지 유출 이전 시점의 객관적 작성 기록을 제시해 의혹을 해소합니다.' } }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '다른 학원에서는 못 맞혔다던데요.' }
+          ]},
+          { speaker: '강민석', sentences: [
+            { t: '우연히 출제 경향이 겹쳐서 저도 당황스러웠습니다. 학교 측에 확인해 보셔도 좋습니다.', clue: { type: 'green', title: '감정적 과장 없는 솔직함', desc: '억지로 완벽함을 주장하지 않고 본인도 당황스러웠다는 자연스러운 감정을 표현합니다.' } }
+          ]}
+        ],
+        analysis: '객관적인 디지털 기록으로 검증 가능하며, 타인의 의심에 대해 과도한 적대감 없이 차분하게 소명하는 진실한 진술입니다.'
+      },
+      {
+        id: 'E03', diff: 'easy', num: 10,
+        title: '사라진 할머니의 금반지',
+        format: '수감자 편지',
+        sender: '박도윤 (22세, 손자)',
+        motif: '친족 절도 및 심리적 거리두기 모티브',
+        actual: 'guilty',
+        summary: '저는 할머니 댁에 인사만 드리고 나왔을 뿐인데 억울하게 도둑으로 몰렸습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 저는 제 할머니 댁에서 금반지를 훔쳤다는 누명을 썼습니다.' },
+            { t: '그날은 그냥 안부를 물으러 잠깐 들렀을 뿐입니다.' }
+          ]},
+          { sentences: [
+            { t: '할머니께서 잠시 화장실에 가신 사이, 저는 거실 TV만 보고 있었습니다.' },
+            { t: '제가 그 반지를 훔쳤다면 왜 굳이 금은방에 제 신분증을 내고 팔았겠습니까.', clue: { type: 'red', title: '미공개 사실 노출(유죄 지식)', desc: '수사관이 묻기 전에 금은방에서 신분증을 내고 팔았다는 사실을 스스로 꺼내 반문했습니다. 범인만 알 수 있는 처분 경로를 먼저 방어 논리로 쓰고 있습니다.' } },
+            { t: '아, 물론 팔았다는 게 아니라 수사관이 그렇게 몰아간다는 뜻입니다.' }
+          ]},
+          { sentences: [
+            { t: '정말 억울합니다. 할머니도 이제 연세가 많으셔서 기억이 가물가물하신 것 같습니다.', clue: { type: 'red', title: '피해자 신뢰도 깎아내리기', desc: '진범이 종종 피해자의 기억력이나 판단력을 문제 삼아 혐의를 흐리려 합니다.' } }
+          ]}
+        ],
+        analysis: '범인만 알 수 있는 정보(유죄 지식)가 무의식중에 새어 나오고, 피해자인 할머니의 기억력을 탓하며 책임을 전가하는 전형적인 거짓 진술입니다.'
+      },
+      {
+        id: 'M05', diff: 'medium', num: 1,
+        title: '오래된 빌라 누수 화재',
+        format: '수감자 편지',
+        sender: '류재호 (52세, 건물주)',
+        motif: '보험 사기 방화 및 과도한 사전 해명 모티브',
+        actual: 'guilty',
+        summary: '전기 합선일 뿐인데 저를 보험금 노린 방화범으로 몰고 있습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 제 건물은 지은 지 30년이 넘어서 전선이 다 낡은 상태였습니다.', clue: { type: 'green', title: '노후 배선이라는 객관적 정황', desc: '건물이 30년 넘어 전선이 낡았다는 점은 실제 화재 원인으로 가능성이 있는 사실입니다. 다만 보험금 증액 시점과 인화물질, CCTV 정황이 겹쳐 의심을 지우지 못합니다.' } },
+            { t: '화재가 나기 2주 전에 화재보험 보장 금액을 3배로 올린 건 맞지만, 그건 우연히 설계사가 권해서 바꾼 겁니다.', clue: { type: 'red', title: '결정적 시점의 과도한 우연', desc: '화재 직전 보험금을 3배로 증액한 사실은 우연으로 보기 어려운 매우 강한 정황입니다.' } }
+          ]},
+          { sentences: [
+            { t: '불이 난 밤 저는 지방 출장 중이었고, 새벽 1시에 경비업체 전화를 받고 알았습니다.' },
+            { t: '경찰은 CCTV가 꺼져 있던 걸 의심하지만, 원래 비가 오면 차단기가 잘 내려갑니다.' },
+            { t: '참고로 지하실에 있던 휘발유 통은 예초기에 쓰려고 사둔 겁니다.', clue: { type: 'red', title: '묻지 않은 인화물질 선제 해명', desc: '도심 노후 빌라 지하실에 휘발유가 있던 이유를 상대가 묻기 전에 미리 변명하고 있습니다.' } }
+          ]}
+        ],
+        analysis: '보험금 증액, CCTV 차단, 휘발유 통이라는 세 가지 강력한 정황이 모두 서로 다른 우연으로 겹치는 전형적인 기만 진술입니다. 노후 배선이라는 배경 자체는 사실일 수 있지만, 그보다 앞선 보험금 증액과 인화물질 선제 해명이 결정적입니다.'
+      },
+      {
+        id: 'M02', diff: 'medium', num: 2,
+        title: '심야 국도 갓길 사망 사건',
+        format: '수감자 편지',
+        sender: '서동현 (수용번호 1094)',
+        motif: '수사기관의 정황 증거 오판 및 재심 모티브',
+        actual: 'innocent',
+        summary: '친구를 내려주고 돌아왔을 뿐인데, CCTV 속 흐릿한 걸음걸이만으로 범인이 됐습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 저는 10년 지기 친구를 국도변에 유기하고 숨지게 했다는 혐의로 무기징역을 받았습니다.' },
+            { t: '그날 밤 친구가 술을 많이 마셔 제가 차로 태워줬고, 집 앞 사거리에서 내려줬습니다.', clue: { type: 'red', title: '마지막 동행자라는 외관', desc: '숨진 친구와 마지막으로 함께 있었다는 점은 누구보다 의심받기 쉬운 정황입니다. 다만 말다툼까지 숨기지 않고, 사건 이전 기록으로 이를 뒷받침합니다.' } }
+          ]},
+          { sentences: [
+            { t: '솔직히 그때 친구와 사소한 말다툼이 있었고, 저도 화가 나서 차 문을 세게 닫고 출발했습니다.', clue: { type: 'green', title: '불리한 감정적 사실의 솔직한 고백', desc: '자신에게 불리하게 작용할 수 있는 다툼 사실을 숨기지 않고 있는 그대로 진술합니다.' } },
+            { t: '만약 그때 제가 내려주지 않고 끝까지 집에 들여보냈더라면 이런 일은 없었을 겁니다.' }
+          ]},
+          { sentences: [
+            { t: '수사기관은 200미터 떨어진 어두운 CCTV 속 남자를 저라고 단정했습니다.' },
+            { t: '제 차 블랙박스는 사고 전날 고장 나 있었다고 수사관이 말했지만, 저는 정비소에서 수리 예약한 문자 기록이 남아 있습니다.', clue: { type: 'green', title: '사전 예약 기록으로 검증 가능', desc: '블랙박스 고장이 우연한 핑계가 아니라 사건 이전의 문자 기록으로 확인 가능합니다.' } },
+            { t: '현장에서 나온 담배꽁초의 DNA도 제 것과 달랐습니다. 하지만 검찰은 그건 단순 행인 것이라고만 합니다.' }
+          ]}
+        ],
+        analysis: '억울한 누명 사례입니다. 다툼 사실을 굳이 숨기지 않는 솔직함, 사건 이전의 정비소 예약 기록, 그리고 현장 담배꽁초에서 나온 제3자 DNA가 배제된 정황이 무고함을 뒷받침합니다. 마지막 동행자라는 점은 의심스럽지만, 불리한 다툼 사실까지 먼저 꺼내는 태도가 오히려 신뢰를 줍니다.'
+      },
+      {
+        id: 'M01', diff: 'medium', num: 3,
+        title: '목공방 창고 방화 및 살해',
+        format: '수감자 편지',
+        sender: '이정훈 (수용번호 4182)',
+        motif: '금전 갈등 은폐 및 사후 정보의 단정화 모티브',
+        actual: 'guilty',
+        summary: '친동생처럼 아꼈던 직원 김민수를 살해하고 불을 질렀다는 누명을 썼습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님께. 저는 운영하던 작은 공방의 직원이자 한때 친동생처럼 아꼈던 김민수를 살해하고 창고에 불을 질렀다는 혐의로 징역 25년을 선고받았습니다.' },
+            { t: '그날 저녁 7시 30분쯤 국밥집에서 소주를 나눴고, 9시 10분경 헤어졌습니다.', clue: { type: 'green', title: '동석 시각의 구체적 제시', desc: '함께 술을 마시고 헤어진 시각을 구체적으로 밝혀 검증에 응하는 태도입니다. 다만 이어지는 알리바이 설명에서 여러 불리한 정황이 우연으로 겹칩니다.' } },
+            { t: '저는 집에 들어가자마자 소파에 누워 잠이 들었습니다.' }
+          ]},
+          { sentences: [
+            { t: '밤 9시 40분쯤 제 휴대전화 기지국이 공방 근처에서 잡혔다고 합니다.' },
+            { t: '원래 제 빌라 위쪽이 공방 쪽 기지국 신호를 번갈아 잡는 지역이라고 들었습니다.' }
+          ]},
+          { sentences: [
+            { t: '공방에 불이 난 건 밤 10시 30분쯤이었습니다.', clue: { type: 'red', title: '사후 정보의 직접 경험화', desc: '본인은 집에서 자고 있었다면 "~라고 들었습니다"가 자연스럽지만, 직접 목격한 것처럼 단정 지었습니다.' } },
+            { t: '쇠파이프에서 제 지문이 나왔지만 제가 매일 일하는 공방이니 당연합니다.' },
+            { t: '작업복 소매의 혈흔도 며칠 전 민수가 원목을 자르다 베인 걸 지혈해주다 묻은 피일 가능성이 큽니다.', clue: { type: 'red', title: '불리한 증거의 연속적 우연 해명', desc: '기지국 신호, 쇠파이프 지문, 작업복 혈흔까지 모든 불리한 증거를 각각 다른 우연으로 덮으려 합니다.' } }
+          ]},
+          { sentences: [
+            { t: '민수 월급 몇백만 원 때문에 제 삶의 터전에 불을 지른다니, 오히려 제가 모든 걸 잃었습니다.', clue: { type: 'red', title: '피해자보다 자신의 손해 부각', desc: '직원의 죽음에 대한 슬픔보다 본인이 입은 재산/인생의 손해를 앞세워 설득하려 합니다.' } },
+            { t: '거짓말 탐지기든 최면 수사든 제가 결백하다면 뭐든지 다 받겠습니다.' }
+          ]}
+        ],
+        analysis: '논리적으로 완벽해 보이지만 ① 사후 정보(화재 시각)의 단정적 어투, ② 모든 물증을 각각의 우연으로 해명하는 패턴, ③ 피해자의 죽음보다 본인의 손해로 쏠린 감정의 방향이 핵심 단서입니다. 술을 함께했다는 시각을 구체적으로 밝힌 대목은 사실로 보이지만, 나머지 정황의 모순을 상쇄하지는 못합니다.'
+      },
+      {
+        id: 'M07', diff: 'medium', num: 4,
+        title: '고급 시계 매장 내부 절도',
+        format: '경찰 조사 대화',
+        sender: '장우진 (29세, 보안요원)',
+        motif: '보안 사각지대 악용 및 기억의 선택적 선명성 모티브',
+        actual: 'guilty',
+        summary: '사각지대 카메라가 고장 난 건 그날 아침부터 알았지만 제가 끈 게 아닙니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '진열장 잠금장치가 강제로 뜯긴 흔적이 없습니다. 마스터키를 쓴 것 같습니다.' }
+          ]},
+          { speaker: '장우진', sentences: [
+            { t: '마스터키는 저 말고도 지점장님, 부지점장님 세 명이 갖고 있습니다.', clue: { type: 'green', title: '마스터키 공유 사실의 확인 가능성', desc: '마스터키를 여러 명이 보유한다는 사실 자체는 허위로 보기 어렵습니다. 다만 본인만 알 수 있는 피해 위치를 먼저 말한 점이 결정적입니다.' } },
+            { t: '그날 밤 11시 15분부터 25분까지 화장실에 가느라 자리를 비운 건 맞지만, 그 외엔 계속 화면만 봤습니다.', clue: { type: 'red', title: '정확한 공백 시간 기억', desc: '평범한 화장실 출입 시간을 1분 단위로 외우고 있는 것은 알리바이 사전 준비의 흔적일 수 있습니다.' } }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '복도 끝 비상구 문이 살짝 열려 있던데요.' }
+          ]},
+          { speaker: '장우진', sentences: [
+            { t: '거긴 원래 바람이 불면 열립니다. 그리고 시계를 가져간 사람이 있다면, 아마 진열장 오른쪽 끝 것만 비어 있을 겁니다.', clue: { type: 'red', title: '확인 전 피해 내역 인지', desc: '화장실에 있었고 화면만 봤다면서 어떤 위치의 시계가 사라졌는지 미리 알고 있습니다.' } }
+          ]}
+        ],
+        analysis: '공백 시간의 부자연스러운 정밀함과 아직 공개되지 않은 피해 물품 위치에 대한 인지(유죄 지식)가 드러난 사례입니다. 마스터키 보유자가 여러 명이라는 말은 사실일 수 있지만, 그 사실만으로는 화장실 공백과 피해 위치 인지를 설명하지 못합니다.'
+      },
+      {
+        id: 'M08', diff: 'medium', num: 5,
+        title: '별장 저수지 익사 사고',
+        format: '수감자 편지',
+        sender: '남궁현 (38세, 지인)',
+        motif: '과실치사와 살인 혐의의 경계 모티브',
+        actual: 'innocent',
+        summary: '구하지 못한 죄책감은 평생 안고 살겠지만, 밀어서 빠뜨린 적은 절대 없습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 저는 함께 낚시를 갔던 선배를 저수지에 밀어 숨지게 했다는 혐의로 재판을 받고 있습니다.' },
+            { t: '그날 선배가 술에 취해 물가에 위태롭게 서 계셨는데, 제가 더 강하게 말리지 못했습니다.', clue: { type: 'green', title: '도덕적 자책과 범죄 부인의 명확한 분리', desc: '사건 자체에 대한 도덕적 죄책감을 솔직히 표현하면서도 살해 혐의는 명확히 구분해 부인합니다.' } }
+          ]},
+          { sentences: [
+            { t: '선배가 미끄러지자 저는 옷을 입은 채로 바로 물에 뛰어들었습니다.' },
+            { t: '경찰이 출동했을 때 제 지갑과 휴대폰이 흠뻑 젖어 있었고, 무릎이 돌에 긁혀 피가 나고 있었습니다.', clue: { type: 'green', title: '물리적 구조 흔적의 일치', desc: '구조 시도를 뒷받침하는 즉각적인 물리적 흔적이 수사 당시 기록으로 남아 있습니다.' } },
+            { t: '그런데 검찰은 제가 선배를 물속에서 누르느라 다쳤을 거라며 모든 행동을 악의적으로 해석합니다.', clue: { type: 'red', title: '부상까지 가해 행위로 해석되는 처지', desc: '자신의 부상마저 가해 흔적으로 해석된다는 점은 실제로 불리한 정황입니다. 다만 부상 부위와 젖은 소지품 등 구조 흔적이 당시 기록으로 남아 있습니다.' } }
+          ]}
+        ],
+        analysis: '실제 사고 당시의 절박한 구조 흔적과 도덕적 죄책감이 자연스럽게 어우러진 무고 호소 편지입니다. 검찰의 악의적 해석을 탓하는 대목은 의심을 부를 수 있지만, 젖은 소지품과 무릎 부상 같은 물리적 흔적이 구조 시도를 뒷받침합니다.'
+      },
+      {
+        id: 'M04', diff: 'medium', num: 6,
+        title: '야간 병원 약물 오투여 사고',
+        format: '경찰 조사 대화',
+        sender: '임지혜 (31세, 간호사)',
+        motif: '시스템 오류와 개인 과실 전가 모티브',
+        actual: 'innocent',
+        summary: '저는 처방전대로 투여했고, 차트 기록도 그대로 남아 있습니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '환자에게 치명적인 양의 칼륨이 투여됐습니다. 담당자셨죠?' }
+          ]},
+          { speaker: '임지혜', sentences: [
+            { t: '네, 제가 투여했습니다. 하지만 저는 담당의가 전산에 입력한 수치 그대로 준비했습니다.', clue: { type: 'red', title: '약물 투여 사실의 시인', desc: '치명적인 약물을 실제로 투여했다는 점은 가장 불리한 사실입니다. 다만 처방 입력값을 그대로 따랐고 재확인까지 시도했다는 근거를 함께 제시합니다.' } },
+            { t: '당시 제가 수치가 이상하다고 느껴서 당직 의사에게 재확인 전화를 걸었습니다.' },
+            { t: '내선 통화 기록과 옆 자리 동료 간호사가 제 통화 내용을 들은 것이 남아 있을 겁니다.', clue: { type: 'green', title: '즉시 검증 가능한 다중 근거', desc: '병원 내선 기록과 동석한 동료라는 객관적 증거를 일관되게 제시합니다.' } }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '병원의무기록에는 재확인 기록이 없던데요.' }
+          ]},
+          { speaker: '임지혜', sentences: [
+            { t: '그날 밤 전산 점검으로 30분 정도 기록이 밀렸었습니다. 수기 인수인계 노트 원본을 봐주십시오.', clue: { type: 'green', title: '현장 관행과 물리적 원본 제시', desc: '막연한 변명이 아니라 수기 노트 원본이라는 구체적 물증을 요구합니다.' } }
+          ]}
+        ],
+        analysis: '자신의 행동을 부정하지 않으면서 전산 기록 외의 물리적/인적 증거(내선 기록, 동료, 수기 노트)를 명확히 가리키는 신뢰도 높은 진술입니다. 투여 사실 자체는 시인하지만, 그 과정을 검증 가능한 기록으로 설명합니다.'
+      },
+      {
+        id: 'M09', diff: 'medium', num: 7,
+        title: '원룸 가스 누출 질식 사건',
+        format: '수감자 편지',
+        sender: '전도훈 (35세, 전 연인)',
+        motif: '스토킹 및 위장 자살 사건 모티브',
+        actual: 'guilty',
+        summary: '마지막으로 짐만 챙겨 나오려 했는데, 그녀가 스스로 밸브를 연 겁니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 저는 헤어진 연인의 원룸에 침입해 가스를 틀어놓고 나왔다는 억울한 죄를 쓰고 있습니다.' },
+            { t: '그날 밤 비밀번호가 아직 그대로인 걸 알고 제 책 몇 권만 챙기러 들어간 건 사실입니다.', clue: { type: 'green', title: '무단 출입 사실의 솔직한 인정', desc: '비밀번호가 그대로인 걸 알고도 들어갔다는 불리한 사실을 숨기지 않고 인정합니다. 다만 그 안에서 창문을 테이프로 밀폐한 행동은 설명되지 않습니다.' } }
+          ]},
+          { sentences: [
+            { t: '제가 나올 때는 가스 냄새가 전혀 나지 않았습니다.' },
+            { t: '창문을 다 닫고 테이프로 틈을 막아둔 건, 겨울이라 방이 너무 추울 것 같아서 제가 배려해 준 것뿐입니다.', clue: { type: 'red', title: '상식에 반하는 위장 행동 해명', desc: '헤어진 연인의 집에 몰래 들어가 창문 틈을 테이프로 막은 행동을 "추울까 봐 배려했다"는 비합리적 이유로 포장합니다.' } },
+            { t: '그녀가 평소 우울증이 있었다는 건 저보다 가족들이 더 잘 알 겁니다.', clue: { type: 'red', title: '피해자 우울증 언급(책임 전가)', desc: '자신의 행위 대신 피해자의 우울증을 먼저 꺼내 스스로 밸브를 연 것처럼 암시합니다.' } }
+          ]}
+        ],
+        analysis: '가스 질식을 유도하는 핵심 행동(창문 밀폐)을 스스로 인정하면서도, 이를 터무니없는 배려로 합리화하는 기만 진술입니다. 무단 출입 사실을 시인하는 대목은 솔직해 보이지만, 피해자의 우울증을 꺼내 책임을 돌리는 표현이 기만을 드러냅니다.'
+      },
+      {
+        id: 'M10', diff: 'medium', num: 8,
+        title: '온라인 커뮤니티 협박 메일',
+        format: '경찰 조사 대화',
+        sender: '권서연 (24세, 대학생)',
+        motif: 'IP 도용 및 공유기 해킹 사건 모티브',
+        actual: 'innocent',
+        summary: '저희 집 와이파이 IP에서 발송된 건 맞지만, 그때 저는 학교 도서관에 있었습니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '피해자에게 발송된 협박 메일의 IP가 권서연 씨 자취방 공유기 주소와 일치합니다.', clue: { type: 'red', title: '자취방 공유기 IP 일치', desc: '메일 발신 IP가 본인 자취방 공유기와 같다는 것은 가장 불리한 정황입니다. 다만 발송 시각의 알리바이와 공유기 보안 상태가 이를 반박합니다.' } }
+          ]},
+          { speaker: '권서연', sentences: [
+            { t: '네, 하지만 그 시간대에 저는 학교 도서관에 있었습니다.' },
+            { t: '도서관 좌석 배정 기록, 출입 태그, 그리고 같이 공부하던 친구와 나눈 카톡이 다 있습니다.', clue: { type: 'green', title: '다중 알리바이 검증 수단', desc: '전자 기록(좌석 배정, 출입 태그)과 인적 증언이 동시에 일치합니다.' } }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '본인이 예약 발송을 걸어뒀을 수도 있잖아요.' }
+          ]},
+          { speaker: '권서연', sentences: [
+            { t: '제 노트북과 휴대폰을 지금 바로 포렌식해 주셔도 됩니다. 자취방 공유기는 비밀번호가 없는 상태로 열어 두고 지냈습니다.', clue: { type: 'green', title: '포렌식 적극 동의', desc: '숨기는 것이 없는 사람에게 나타나는 망설임 없는 디지털 검증 동의입니다.' } }
+          ]}
+        ],
+        analysis: '불리한 디지털 흔적(IP 일치)에도 당황해 거짓 변명을 만들지 않고, 포렌식과 다중 알리바이를 당당하게 제시하는 무고 진술입니다. IP 일치라는 정황은 누구라도 의심할 만하지만, 도서관 좌석 기록과 비밀번호 없는 공유기라는 설명이 이를 해소합니다.'
+      },
+      {
+        id: 'M03', diff: 'medium', num: 9,
+        title: '등산로 실종 및 보험금 의혹',
+        format: '경찰 조사 대화',
+        sender: '배성민 (45세, 배우자)',
+        motif: '실종 직후 비정상적 태도 및 경제적 동기 모티브',
+        actual: 'guilty',
+        summary: '아내가 먼저 내려간다고 해서 하산했을 뿐, 절벽 쪽으로 간 적은 없습니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '부인과 함께 등산을 갔다가 혼자 내려오셨습니다. 왜 바로 신고하지 않으셨죠?' }
+          ]},
+          { speaker: '배성민', sentences: [
+            { t: '아내가 평소에도 혼자 잘 다녀서 먼저 집에 간 줄 알았습니다.', clue: { type: 'green', title: '평소 산행 습관에 대한 설명', desc: '아내가 평소에도 혼자 산행을 다녔다는 설명 자체는 자연스럽고 확인 가능한 부분입니다. 다만 실종 직후의 행동 순서와 호칭 사용이 이를 뒤집습니다.' } },
+            { t: '그리고 하산해서 집에 가보니 너무 피곤해서 바로 잤습니다.' }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '실종 다음 날 오전 9시에 보험사 콜센터에 전화하신 기록이 있더군요.' }
+          ]},
+          { speaker: '배성민', sentences: [
+            { t: '그건 아내가 평소 가입한 상해보험이 뭔지 궁금해서 확인한 것뿐입니다.', clue: { type: 'red', title: '비정상적 행동 순서', desc: '배우자의 생사가 확인되지 않은 실종 다음 날, 수색보다 보험 약관 확인을 먼저 한 것은 강한 의심 신호입니다.' } },
+            { t: '제가 그 사람... 아니 아내가 잘못됐길 바라서 전화한 게 아닙니다.', clue: { type: 'red', title: '호칭 전환 및 사망 전제 표현', desc: '아직 실종 상태인데 "그 사람"이라는 호칭으로 바꾸고, "잘못됐길"이라며 사망을 전제한 표현을 사용합니다.' } }
+          ]}
+        ],
+        analysis: '실종 신고는 늦었으나 보험사 확인은 빨랐던 모순, 그리고 생존해 있을지도 모를 배우자에 대해 이미 사망을 전제한 언어 습관이 핵심 단서입니다. 아내의 평소 산행 습관에 대한 설명은 자연스러운 부분이지만, 그 설명만으로는 행동 순서의 모순을 덮지 못합니다.'
+      },
+      {
+        id: 'M06', diff: 'medium', num: 10,
+        title: '공장 창고 동업자 실종',
+        format: '수감자 편지',
+        sender: '문기석 (48세, 공동대표)',
+        motif: '동업자 배신 오인 및 감정적 진술 모티브',
+        actual: 'innocent',
+        summary: '15년 동안 함께 공장을 운영한 동업자가 거액의 공금을 들고 사라졌습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 15년 동안 함께 공장을 운영한 동업자가 거액의 공금을 들고 사라졌습니다.' },
+            { t: '그런데 경찰은 오히려 제가 그를 해치고 돈을 빼돌린 것처럼 의심합니다.' }
+          ]},
+          { sentences: [
+            { t: '사실 그가 사라지기 한 달 전부터 공장에 거의 나오지 않았습니다.', clue: { type: 'red', title: '실종자에 대한 불리한 증언', desc: '실종자가 한 달 전부터 공장에 나오지 않았다는 진술은 자신에게 유리한 방향으로 실종자를 몰아가는 것처럼 보일 수 있습니다. 다만 OTP 권한 부재라는 객관적 기록이 이를 뒷받침합니다.' } },
+            { t: '법인 통장 이체 내역을 보시면 아시겠지만, 저는 그 계좌의 OTP를 가지고 있지도 않았습니다.', clue: { type: 'green', title: '권한 부재의 객관적 입증', desc: '범죄 실행의 핵심 수단(OTP) 자체가 본인에게 없었음을 금융 기록으로 증명 가능합니다.' } },
+            { t: '지금도 그가 살아 돌아와서 제 억울함을 풀어줬으면 좋겠습니다.' },
+            { t: '법인 카드 사용 내역과 공장 출입 기록도 전부 제출했으니 확인해 보시면 됩니다.', clue: { type: 'green', title: '금융/출입 기록의 전면 제출', desc: '법인 카드 사용 내역과 공장 출입 기록 등 본인의 행적을 확인할 수 있는 자료를 스스로 제출합니다.' } }
+          ]}
+        ],
+        analysis: '자금 이체 권한 부재와 피해자의 사전 행적 등 객관적 검증이 가능한 사실 위주로 구성된 무고 진술입니다. 실종자에게 불리한 증언과 "살아 돌아왔으면"이라는 호소는 의심을 살 수 있지만, OTP 권한 부재와 제출된 기록이 일관되게 이를 뒷받침합니다.'
+      },
+      {
+        id: 'H01', diff: 'hard', num: 1,
+        title: '완벽한 알리바이의 산악 실종',
+        format: '수감자 편지',
+        sender: '신재원 (43세, 의사)',
+        motif: '고지능 계획범죄 및 과잉 통제된 문체 모티브',
+        actual: 'guilty',
+        summary: '감정적 호소 대신 객관적 사실관계만 정리하겠다며 알리바이를 조목조목 나열합니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '교수님께. 감정적인 호소는 오히려 사건의 본질을 흐린다고 생각하기에, 객관적 사실관계만 간략히 정리하겠습니다.' },
+            { t: '검찰은 제가 피해자와 등산로에서 다툰 뒤 절벽으로 유인했다고 주장하지만, 이는 인과관계가 결여된 추론입니다.' }
+          ]},
+          { sentences: [
+            { t: '첫째, 피해자가 추락한 시각으로 추정되는 오후 3시 10분경 저는 휴게소에서 신용카드를 결제했습니다.', clue: { type: 'green', title: '신용카드 결제라는 객관적 기록', desc: '추정 추락 시각에 휴게소에서 카드를 결제했다는 것은 확인 가능한 객관적 기록입니다. 다만 나머지 주장은 수동태와 감정 분리로 흐릅니다.' } },
+            { t: '둘째, 현장 흙에서 검출된 제 등산화 자국은 그 전주에 제가 같은 코스를 올랐을 때 남은 흔적일 가능성이 높습니다.' },
+            { t: '셋째, 피해자의 휴대전화 통화 목록은 누군가에 의해 삭제된 것으로 확인됐지만, 그 기기가 언제 누구의 손에 있었는지는 제가 알 바 아닙니다.', clue: { type: 'red', title: '수동태/책임 회피 표현', desc: '"누군가에 의해 삭제된", "제가 알 바 아닙니다"처럼 행위자를 지우는 수동태와 무관심 표현으로 자신의 관여 가능성을 우회합니다.' } }
+          ]},
+          { sentences: [
+            { t: '그날 밤 피해자의 가족들이 울부짖던 모습이 저도 안타깝지만, 감정이 법적 증거를 대신할 수는 없습니다.', clue: { type: 'red', title: '극단적 감정 분리(탈감정화)', desc: '가까운 지인의 죽음 앞에서도 시종일관 논리적 비판과 냉소적 객관성만 유지하는 특징이 나타납니다.' } }
+          ]}
+        ],
+        analysis: '고난도 기만 사례입니다. 흔한 말실수는 없지만, 행위자를 지우는 수동태("누군가에 의해")와 피해자의 죽음 앞에서의 철저한 감정 분리가 핵심 심리 단서입니다. 카드 결제 기록처럼 확인 가능한 부분은 사실로 인정되지만, 나머지 항목에서 논리적 우위를 과시합니다.'
+      },
+      {
+        id: 'H05', diff: 'hard', num: 2,
+        title: '고급 레스토랑 독극물 중독',
+        format: '수감자 편지',
+        sender: '하준서 (37세, 셰프)',
+        motif: '완벽한 호소 속에 숨겨진 시제 변화 모티브',
+        actual: 'guilty',
+        summary: '평생 요리를 사랑해 온 자신이 손님 음식에 독을 넣었다는 건 모독이라며 억울함을 호소합니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 평생 요리를 사랑해 온 제가 손님의 음식에 독을 넣었다는 건 제 영혼을 짓밟는 모독입니다.' },
+            { t: '손님은 저희 가게의 오랜 단골이고, 저는 그분께 항상 최선의 요리를 대접해 왔습니다.' }
+          ]},
+          { sentences: [
+            { t: '그날 저녁 주방에는 저 외에도 보조 셰프 두 명이 있었습니다.', clue: { type: 'green', title: '주방 인원에 대한 사실 제시', desc: '주방에 다른 셰프 두 명이 있었다는 사실은 확인 가능한 부분입니다. 다만 시제 전환과 원망의 방향이 이를 상쇄합니다.' } },
+            { t: '소스 냄비에 이상한 가루가 들어간 건 저도 나중에 뉴스를 보고 알았습니다.' },
+            { t: '경찰에 따르면 그 손님은 아직 중환자실에서 의식을 찾지 못하고 있다고 합니다.' },
+            { t: '그런데 그 손님은 늘 따뜻하게 웃어 주시던 분이셨습니다. 지금은 그 웃음을 볼 수 없어 안타깝습니다.', clue: { type: 'red', title: '시제 전환(과거형 회고)', desc: '손님은 아직 생존해 치료 중인데, 이미 돌아가신 사람처럼 과거형으로 회고하며 사망을 은연중 전제합니다.' } }
+          ]},
+          { sentences: [
+            { t: '가끔은 그 손님이 아예 그날 저희 가게에 오지 않았더라면 하고 생각합니다.', clue: { type: 'red', title: '책임과 원망의 미묘한 전치', desc: '범인에 대한 분노보다 피해자가 방문한 사실 자체를 탓하는 듯한 뉘앙스를 드러냅니다.' } }
+          ]}
+        ],
+        analysis: '감정적 호소와 논리적 반박이 모두 매끄럽지만, 아직 생존해 있는 손님을 과거형으로 회고하는 시제 전환과 피해자 방문 자체를 아쉬워하는 뉘앙스가 핵심 단서입니다. 주방에 다른 셰프가 있었다는 진술은 사실일 수 있지만, 두 단서의 무게를 덜지 못합니다.'
+      },
+      {
+        id: 'H02', diff: 'hard', num: 3,
+        title: '강압 수사에 의한 허위 자백 번복',
+        format: '수감자 편지',
+        sender: '김영철 (51세, 노동자)',
+        motif: '실제 국내 장기수 재심 및 허위 자백 사건 모티브',
+        actual: 'innocent',
+        summary: '경찰서에서 자백한 적이 있지만, 그 자백을 다시 번복하고 억울함을 호소합니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 저는 글을 잘 못 써서 죄송합니다.' },
+            { t: '맞습니다. 제가 경찰서에서 제가 죽였다고 자백한 적이 있습니다.', clue: { type: 'green', title: '불리한 과거 행동의 솔직한 인정', desc: '가장 불리한 자백 사실을 축소하거나 왜곡하지 않고 있는 그대로 시인합니다.' } }
+          ]},
+          { sentences: [
+            { t: '사흘 동안 잠을 못 자고 형사들이 소리를 지르니까, 일단 여기서 나가고 싶어서 맞다고 말해버렸습니다.', clue: { type: 'red', title: '자백 번복 사유로서의 수사 환경 탓', desc: '자신의 자백을 강압 탓으로 돌리는 것은 가장 의심스러운 지점입니다. 다만 흉기 은닉처 등 진범만 알 수 있는 정보가 실제 현장과 맞지 않습니다.' } },
+            { t: '하지만 흉기를 어디에 버렸냐고 물었을 때 제가 말한 강가에서는 아무것도 나오지 않았습니다.', clue: { type: 'green', title: '자백과 객관적 물증의 불일치', desc: '진범이라면 알 수밖에 없는 핵심 사실(흉기 은닉처)이 실제 현장과 일치하지 않습니다.' } },
+            { t: '그날 제가 입었다는 검은 점퍼도 사실은 없었습니다. 진범을 꼭 찾아주셨으면 좋겠습니다.' }
+          ]}
+        ],
+        analysis: '과거의 자백이라는 최악의 정황에도 불구하고, 진범만 알 수 있는 유죄 지식(흉기 위치 등)이 결여되어 있으며 강압적 환경에서의 전형적인 허위 자백 양상을 보입니다. 자백을 강압 탓으로 돌리는 진술은 흔히 의심받지만, 유죄 지식의 부재가 허위 자백을 뒷받침합니다.'
+      },
+      {
+        id: 'H03', diff: 'hard', num: 4,
+        title: '심야 아파트 엘리베이터 실종',
+        format: '경찰 조사 대화',
+        sender: '고민수 (39세, 이웃 주민)',
+        motif: '미세 언어 변화 및 시간대 공백 은폐 모티브',
+        actual: 'guilty',
+        summary: '엘리베이터에서 함께 내린 건 맞지만, 곧장 각자 집으로 들어갔다고 말합니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '실종된 옆집 여성과 12층에서 함께 내리셨더군요.' }
+          ]},
+          { speaker: '고민수', sentences: [
+            { t: '네, 그냥 목례만 하고 각자 집으로 들어갔습니다.' },
+            { t: '제 기억이 맞다면 밤 11시 40분쯤이었습니다.', clue: { type: 'green', title: '단정하지 않은 시각 표현', desc: '시각을 단정하지 않고 "기억이 맞다면"이라고 말하는 태도 자체는 자연스럽습니다. 다만 뒤에서 드러나는 10분 공백과 선제적 부정이 그 신뢰를 무너뜨립니다.' } }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '그런데 본인은 11시 50분에 다시 1층으로 내려가셨습니다. 10분 동안 집에서 뭘 하셨죠?' }
+          ]},
+          { speaker: '고민수', sentences: [
+            { t: '아, 그 10분 동안은... 그냥 땀이 나서 샤워를 잠깐 하고 옷을 갈아입었습니다.', clue: { type: 'red', title: '비정상적으로 짧은 행위 나열', desc: '10분 남짓한 시간에 샤워와 환복을 마치고 다시 내려갔다는 설명은 정황상 매우 부자연스럽습니다.' } },
+            { t: '사실 저희 집 현관문 앞에서 그 여자분이랑 이야기할 일도 없었고, 제 집에 들른 적도 없습니다.', clue: { type: 'red', title: '부정문의 과도한 반복', desc: '묻지도 않은 "제 집에 들른 적도 없다"는 표현을 강조하며 오히려 심리적 압박 지점을 노출합니다.' } }
+          ]}
+        ],
+        analysis: '사건과 가장 가까운 짧은 시간 공백(10분)을 채우기 위해 비현실적인 일상 행동(샤워 후 외출)을 급조하고, 질문받지 않은 장소를 선제적으로 부정하는 고난도 패턴입니다. 시각을 단정하지 않는 태도는 자연스럽지만, 공백 설명과 선제적 부정이 이를 상쇄합니다.'
+      },
+      {
+        id: 'H08', diff: 'hard', num: 5,
+        title: '심야 한강공원 폭행 치사 오인',
+        format: '수감자 편지',
+        sender: '이승우 (27세, 대학원생)',
+        motif: '우연한 현장 통과자의 억울한 누명 모티브',
+        actual: 'innocent',
+        summary: '운동화에서 피해자의 혈흔이 나왔지만, 쓰러진 사람을 도우려다 묻었다고 말합니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 제 운동화에서 피해자의 혈흔이 나왔기 때문에 모든 사람이 저를 범인으로 봅니다.', clue: { type: 'red', title: '운동화의 피해자 혈흔', desc: '피해자의 혈흔이 신발에서 검출된 것은 가장 치명적인 물증입니다. 다만 119 신고와 현장 대기, 녹음 기록이 이를 설명합니다.' } },
+            { t: '제가 그날 밤 뛰어가다가 쓰러진 사람을 밟은 게 아니라, 도우려다 발목 근처에 피가 묻은 겁니다.' }
+          ]},
+          { sentences: [
+            { t: '저는 119에 신고를 했고, 구급차가 올 때까지 그 자리를 지켰습니다.', clue: { type: 'green', title: '현장에 남아 119에 신고', desc: '도주하지 않고 직접 신고한 뒤 현장을 지켰다는 것은 행동 양식 자체로 무고를 뒷받침하는 사실입니다.' } },
+            { t: '신고 녹음 파일에 제 숨소리와 주변에 뛰어가던 두 남자의 발소리가 같이 녹음돼 있을 겁니다.', clue: { type: 'green', title: '제3자 흔적과 객관적 녹음', desc: '도주하지 않고 119에 신고해 현장을 지켰으며, 통화 녹음이라는 객관적 증거를 제시합니다.' } },
+            { t: '무섭다고 도망치지 않았는데, 왜 현장에 남은 제가 범인이 되어야 하는지 모르겠습니다.' }
+          ]}
+        ],
+        analysis: '치명적일 수 있는 물증(혈흔)이 존재하지만, 119 신고와 현장 대기라는 무고한 시민의 행동 양식 및 검증 가능한 녹음 기록이 진실임을 뒷받침합니다. 신발의 혈흔은 의심스럽지만, 도망치지 않고 남아 신고했다는 사실이 이를 반박합니다.'
+      },
+      {
+        id: 'H04', diff: 'hard', num: 6,
+        title: '심야 상가 강도 사건의 목격자 겸 용의자',
+        format: '경찰 조사 대화',
+        sender: '유성진 (32세, 배달 기사)',
+        motif: '불완전한 기억이 오히려 진실인 사례 모티브',
+        actual: 'innocent',
+        summary: '기억이 오락가락해 진술이 조금씩 달라지고, 신고도 5분이나 늦었습니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '진술이 아까와 조금 다릅니다. 범인의 키가 170 후반이라고 했다가 지금은 180 넘는 것 같다고 하시네요?' }
+          ]},
+          { speaker: '유성진', sentences: [
+            { t: '죄송합니다. 그날 너무 놀라서 제가 정확히 본 건지 헷갈립니다.', clue: { type: 'green', title: '기억의 한계 솔직 인정', desc: '실제 충격적인 상황을 겪은 무고한 사람은 기억을 완벽히 꾸며내지 않고 혼란스러워합니다.' } },
+            { t: '오토바이에서 내리자마자 소리가 나서 돌아봤는데, 어두워서 얼굴은 못 봤습니다.', clue: { type: 'red', title: '얼굴 미확인과 진술 변화', desc: '목격자이자 용의자로서 진술이 바뀌고 범인의 얼굴도 못 봤다는 점은 의심하기 쉬운 지점입니다. 다만 충격 상황의 기억 특성과 솔직한 약점 노출이 오히려 진실을 보여 줍니다.' } }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '본인이 신고하지 않고 5분이나 망설이신 이유는 뭡니까?' }
+          ]},
+          { speaker: '유성진', sentences: [
+            { t: '제가 예전에 벌금 미납된 게 있어서 경찰이랑 엮이기 싫었습니다. 솔직히 그냥 가려다가 사람이 다친 것 같아 다시 돌아온 겁니다.', clue: { type: 'green', title: '사적 약점의 솔직한 노출', desc: '자신에게 불리한 과거(벌금 미납)까지 숨기지 않고 망설인 이유를 현실적으로 설명합니다.' } }
+          ]}
+        ],
+        analysis: '진술이 매끄럽지 않고 불리한 정황이 있어 유죄로 오해하기 쉽지만, 충격 상황에서의 기억 혼란과 개인적 약점을 솔직하게 드러내는 전형적인 진실 진술입니다. 진술이 바뀌고 얼굴을 못 봤다는 점은 의심스럽지만, 그 혼란을 숨기지 않는 태도가 오히려 신뢰를 줍니다.'
+      },
+      {
+        id: 'H09', diff: 'hard', num: 7,
+        title: '수장고 미술품 바꿔치기',
+        format: '수감자 편지',
+        sender: '차승현 (44세, 큐레이터)',
+        motif: '전문가의 권위를 이용한 기만 모티브',
+        actual: 'guilty',
+        summary: '진품을 바꾸는 작업은 혼자 15분 안에 불가능하다며 억울함을 호소합니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 진품을 모조품으로 바꾸는 작업은 최소 2인 이상이 필요하고 특수 장비가 있어야 합니다.', clue: { type: 'green', title: '전문 지식에 근거한 사실 진술', desc: '위조 교체에 전문 장비와 공범이 필요하다는 진술 자체는 전문가로서 타당한 사실입니다. 다만 그것이 본인의 무고를 직접 입증하지는 않습니다.' } },
+            { t: '저 혼자 수장고에 들어간 15분 동안 그런 정교한 작업을 한다는 건 물리적으로 불가능합니다.' }
+          ]},
+          { sentences: [
+            { t: '그리고 모조품을 제작한 화가는 제가 알지 못하는 사람입니다.', clue: { type: 'red', title: '근거 없는 제3자로의 논점 전환', desc: '구체적 근거 없이 제작 화가를 모르는 사람이라며 시선을 외부로 돌립니다.' } },
+            { t: '모조품은 제가 들어가기 전에 이미 수장고 안에 있었습니다. 그건 누군가에 의해 바꿔치기된 것이고, 저는 나중에 보고받았을 뿐입니다.', clue: { type: 'red', title: '수동태와 책임 회피 표현', desc: '"누군가에 의해 바꿔치기된", "보고받았을 뿐"처럼 행위 주체를 지우는 수동태와 범위 축소 표현으로 관여를 흐립니다.' } },
+            { t: '오히려 보안 업체의 내부 소행일 가능성을 먼저 수사해야 합니다.' }
+          ]}
+        ],
+        analysis: '전문가의 권위와 "물리적으로 불가능하다"는 단언으로 상대방을 압도하려 하지만, 핵심적인 자기 알리바이 대신 수동태로 책임을 흐리고 제3자 의심으로 논점을 돌리는 고난도 기만 진술입니다. 위조 작업에 공범이 필요하다는 진술은 타당할 수 있지만, 본인의 무고를 직접 입증하지는 못합니다.'
+      },
+      {
+        id: 'H10', diff: 'hard', num: 8,
+        title: '오래된 펜션의 미제 화재',
+        format: '경찰 조사 대화',
+        sender: '윤혜진 (40세, 펜션 운영자)',
+        motif: '완벽하지 않지만 일관된 피해자 진술 모티브',
+        actual: 'innocent',
+        summary: '빚과 화재보험이 있는 상태에서 펜션에 불이 나 수사를 받고 있습니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '펜션 장사가 잘 안돼서 빚이 많으셨죠. 화재보험에도 가입돼 있고요.' }
+          ]},
+          { speaker: '윤혜진', sentences: [
+            { t: '네, 빚이 있는 건 사실이고 보험도 들어 있습니다. 그걸 숨길 생각은 없습니다.', clue: { type: 'green', title: '불리한 동기의 담백한 인정', desc: '수사관이 의심할 만한 가장 큰 정황(빚, 보험)을 회피하지 않고 그대로 인정합니다.' } }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '그날 밤 왜 보일러실에 가셨습니까?' }
+          ]},
+          { speaker: '윤혜진', sentences: [
+            { t: '객실 난방이 안 된다는 손님 문자를 받고 확인하러 갔습니다. 그 문자 내역도 그대로 있습니다.', clue: { type: 'red', title: '발화 지점에 있던 사람', desc: '불이 시작된 보일러실에 그날 밤 들어갔다는 점은 가장 의심스러운 정황입니다. 다만 손님 문자의 존재와 현실적인 원인 설명이 일관됩니다.' } },
+            { t: '솔직히 그때 낡은 보일러를 갈았어야 했는데 돈이 없어서 미루다 이 사단이 났습니다.', clue: { type: 'green', title: '현실적이고 일관된 인과관계', desc: '부자연스러운 우연의 나열이 아니라 경제적 어려움과 노후 시설 방치라는 현실적 원인을 인정합니다.' } },
+            { t: '하지만 그 안에 손님들이 자고 계셨는데 제가 어떻게 불을 지르겠습니까.' }
+          ]}
+        ],
+        analysis: '빚과 보험이라는 강력한 정황 증거 때문에 유죄로 오인하기 쉽지만, 불리한 사실을 숨기지 않고 객관적 기록(손님 문자)과 현실적인 사고 원인을 일관되게 제시하는 무고 진술입니다. 보일러실에 있었다는 점은 의심스럽지만, 손님 문자가 확인 가능한 알리바이를 제공합니다.'
+      },
+      {
+        id: 'H06', diff: 'hard', num: 9,
+        title: '대기업 기밀 문서 유출 혐의',
+        format: '수감자 편지',
+        sender: '정다혜 (33세, 연구원)',
+        motif: '내부 고발자 혹은 표적 수사 모티브',
+        actual: 'innocent',
+        summary: '기밀 파일을 개인 메일로 보낸 사실은 인정하지만, 유출 의도는 전혀 없었습니다.',
+        paragraphs: [
+          { sentences: [
+            { t: '선생님, 저는 회사 핵심 기술을 경쟁사에 넘겼다는 혐의로 해고되고 고소까지 당했습니다.' },
+            { t: '퇴근 전 개인 메일로 자료를 보낸 것은 명백한 보안 규정 위반이며 제 잘못입니다.', clue: { type: 'green', title: '규정 위반 사실의 즉각적 수용', desc: '사실 관계(메일 발송) 자체를 숨기거나 변명하지 않고 책임을 인정합니다.' } }
+          ]},
+          { sentences: [
+            { t: '다만 다음 날 발표 자료를 집에서 수정하려고 보낸 것이고, 외부로 전송한 기록은 단 한 건도 없습니다.', clue: { type: 'red', title: '핵심 기술 자료의 개인 메일 전송', desc: '핵심 기술 자료를 개인 메일로 보냈다는 사실 자체는 가장 의심스러운 정황입니다. 다만 외부 전송 기록이 없고 계좌 제출까지 마쳤다는 점이 이를 반박합니다.' } },
+            { t: '경쟁사 담당자와 만난 적도 없고, 제 계좌나 가족 계좌 모두 제출해 조사를 마쳤습니다.', clue: { type: 'green', title: '범행 동기(금전)의 완전한 투명성', desc: '금전적 대가 부재를 스스로 계좌 제출로 입증합니다.' } },
+            { t: '징계를 달게 받겠지만, 산업스파이라는 낙인만큼은 제발 벗겨주셨으면 합니다.' }
+          ]}
+        ],
+        analysis: '자신의 명백한 과실(보안 규정 위반)은 인정하면서도 범죄 의도(외부 유출)는 명확히 구분하고, 검증 가능한 자료를 모두 제공한 무고 진술입니다. 개인 메일로 자료를 보낸 사실은 의심스럽지만, 외부 전송 기록의 부재와 계좌 제출이 의도를 반박합니다.'
+      },
+      {
+        id: 'H07', diff: 'hard', num: 10,
+        title: '노부부 자택 침입 사건',
+        format: '경찰 조사 대화',
+        sender: '박진우 (29세, 수리 기사)',
+        motif: '현장 방문 흔적과 진술의 미세한 불일치 모티브',
+        actual: 'guilty',
+        summary: '낮에 보일러 수리를 다녀왔고, 밤 10시에는 그 골목을 지나가다 멈췄다고 말합니다.',
+        paragraphs: [
+          { speaker: '수사관', sentences: [
+            { t: '피해자 자택 안방 창틀에서 박진우 씨 지문이 나왔습니다.' }
+          ]},
+          { speaker: '박진우', sentences: [
+            { t: '낮에 보일러 배관을 확인하다가 환기시키려고 창문을 열었을 때 묻은 겁니다.', clue: { type: 'green', title: '낮 방문의 구체적이고 자연스러운 설명', desc: '창틀 지문이 낮 수리 중 환기를 위해 연 창문에서 묻었다는 설명은 현장 업무와 자연스럽게 맞습니다. 다만 밤 재방문 정황과 금고 언급이 이를 뒤집습니다.' } },
+            { t: '할머님께서 친절하셔서 믹스커피도 한 잔 주셨습니다.' }
+          ]},
+          { speaker: '수사관', sentences: [
+            { t: '밤 10시에 그 골목을 지나가신 건 왜인가요?' }
+          ]},
+          { speaker: '박진우', sentences: [
+            { t: '다음 집 수리를 마치고 지나가는 길에 공구 하나를 놓고 온 게 생각나서 멈췄을 뿐입니다.' },
+            { t: '그런데 불이 다 꺼져 있고 너무 조용해서 그냥 돌아왔습니다.', clue: { type: 'red', title: '밤 10시 재방문의 불일치', desc: '창틀 지문은 낮의 일이라 해명했으나, 밤에 굳이 집 앞까지 찾아왔다가 돌아갔다는 추가 정황이 결합됩니다.' } },
+            { t: '아, 제가 들어갔으면 그 안에 있던 낡은 금고 같은 건 쳐다보지도 않았을 겁니다.', clue: { type: 'red', title: '미공개 현장 물품 언급', desc: '낮에 보일러만 고치고 나왔다는 사람이 안방 안의 "낡은 금고" 존재를 자연스럽게 알고 있습니다.' } }
+          ]}
+        ],
+        analysis: '매끄러운 낮 방문 설명 뒤에 숨어 있던 밤 시간대 재방문, 그리고 피해자 집 내부의 금고 존재를 무심코 드러낸 유죄 지식이 결정적 단서입니다. 낮 방문에 대한 설명은 자연스럽지만, 밤 재방문과 금고 언급 앞에서는 오히려 위장으로 보입니다.'
+      }
+    ];
+
+    // ==================== 상태 관리 ====================
+    let currentDiff = 'medium'; // 기본 탭: 중 / 실전
+    let currentCaseId = null;
+    let activeTool = 'red'; // 'red' | 'green' | 'erase'
+    let selectedVerdict = null; // 'guilty' | 'innocent'
+
+    // 로컬스토리지 저장 구조: { solved: { [caseId]: { verdict, correct, marks: { [sKey]: 'red'|'green' } } } }
+    const STORAGE_KEY = 'statement_profiler_v1';
+    let state = loadState();
+
+    function loadState() {
+      const empty = { solved: {}, draftMarks: {} };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return empty;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+        const isPlainObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+        return {
+          solved: isPlainObj(parsed.solved) ? parsed.solved : {},
+          draftMarks: isPlainObj(parsed.draftMarks) ? parsed.draftMarks : {}
+        };
+      } catch (e) {
+        return empty;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // ==================== 다크모드 자동 전환 ====================
+    function initTheme() {
+      const saved = localStorage.getItem('profiler_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      applyTheme(isDark);
+
+      // 시스템 테마 변경 실시간 감지
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+          if (!localStorage.getItem('profiler_theme')) {
+            applyTheme(e.matches);
+          }
+        });
+      }
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = !document.documentElement.classList.contains('dark');
+      applyTheme(isDark);
+      localStorage.setItem('profiler_theme', isDark ? 'dark' : 'light');
+    });
+
+    // ==================== 유틸 ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+
+    function updateScoreBadge() {
+      const solvedCount = Object.keys(state.solved).length;
+      document.getElementById('scoreBadge').textContent = `완료 ${solvedCount} / ${CASES.length}`;
+    }
+
+    function getCurrentMarks(caseId) {
+      if (state.solved[caseId]) return state.solved[caseId].marks || {};
+      if (!state.draftMarks[caseId]) state.draftMarks[caseId] = {};
+      return state.draftMarks[caseId];
+    }
+
+    // ==================== 탭 & 목록 렌더링 ====================
+    const DIFF_INFO = {
+      easy: { title: '하 / 기초 사건 파일', desc: '명백한 모순과 유죄 지식, 솔직한 진술의 차이를 익히는 10편입니다.' },
+      medium: { title: '중 / 실전 사건 파일', desc: '그럴싸한 변명 속에 숨은 사후 정보 단정, 우연의 겹침, 감정 방향을 읽어내는 10편입니다.' },
+      hard: { title: '상 / 심화 사건 파일', desc: '고지능 기만 진술과 불완전하지만 진실된 무고자의 진술을 가려내는 10편입니다.' }
+    };
+
+    function setDiffTab(diff) {
+      currentDiff = diff;
+      document.querySelectorAll('.diff-tab').forEach(btn => {
+        const active = btn.dataset.diff === diff;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('dark:bg-zinc-950', active);
+        btn.classList.toggle('text-stone-900', active);
+        btn.classList.toggle('dark:text-zinc-100', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-stone-500', !active);
+        btn.classList.toggle('dark:text-zinc-400', !active);
+      });
+      showListView();
+    }
+
+    function showListView() {
+      currentCaseId = null;
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('toolBar').classList.add('hidden');
+      document.getElementById('listView').classList.remove('hidden');
+
+      document.getElementById('listTitle').textContent = DIFF_INFO[currentDiff].title;
+      document.getElementById('listDesc').textContent = DIFF_INFO[currentDiff].desc;
+
+      const grid = document.getElementById('caseGrid');
+      const filtered = CASES.filter(c => c.diff === currentDiff);
+
+      grid.innerHTML = filtered.map(c => {
+        const solved = state.solved[c.id];
+        const statusBadge = solved
+          ? (solved.correct
+              ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">정답</span>'
+              : '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">오답</span>')
+          : '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 dark:bg-zinc-800 dark:text-zinc-400">미분석</span>';
+
+        return `
+          <button type="button" onclick="openCase('${c.id}')"
+            class="text-left rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-4 hover:border-stone-400 dark:hover:border-zinc-600 transition-all shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-stone-400 dark:text-zinc-500">FILE #${String(c.num).padStart(2, '0')}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 font-medium">${c.format}</span>
+              </div>
+              ${statusBadge}
+            </div>
+            <h3 class="font-bold text-sm sm:text-base tracking-tight">${c.title}</h3>
+            <p class="text-xs text-stone-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">${c.summary}</p>
+          </button>
+        `;
+      }).join('');
+
+      updateScoreBadge();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== 도구 선택 ====================
+    function setTool(tool) {
+      activeTool = tool;
+      const map = {
+        red: { id: 'toolRed', cls: 'bg-red-500 text-white border-red-500' },
+        green: { id: 'toolGreen', cls: 'bg-emerald-600 text-white border-emerald-600' },
+        erase: { id: 'toolErase', cls: 'bg-stone-800 text-white border-stone-800 dark:bg-zinc-200 dark:text-zinc-900 dark:border-zinc-200' }
+      };
+      ['red', 'green', 'erase'].forEach(k => {
+        const btn = document.getElementById(map[k].id);
+        btn.className = 'tool-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 border transition-all ' +
+          (k === tool
+            ? map[k].cls
+            : 'bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 border-stone-300 dark:border-zinc-700');
+      });
+    }
+
+    document.getElementById('toolRed').addEventListener('click', () => setTool('red'));
+    document.getElementById('toolGreen').addEventListener('click', () => setTool('green'));
+    document.getElementById('toolErase').addEventListener('click', () => setTool('erase'));
+    document.getElementById('backToListBtn').addEventListener('click', showListView);
+
+    function syncToolBar(caseId) {
+      const solved = Boolean(state.solved[caseId]);
+      document.getElementById('toolButtons').classList.toggle('hidden', solved);
+    }
+
+    // ==================== 사건 열기 및 렌더링 ====================
+    function openCase(caseId) {
+      const c = CASES.find(x => x.id === caseId);
+      if (!c) return;
+      currentCaseId = caseId;
+      selectedVerdict = null;
+
+      document.getElementById('listView').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
+      document.getElementById('toolBar').classList.remove('hidden');
+
+      const diffLabel = c.diff === 'easy' ? '하 / 기초' : c.diff === 'medium' ? '중 / 실전' : '상 / 심화';
+      document.getElementById('caseBadge').textContent = `${diffLabel} / #${String(c.num).padStart(2, '0')}`;
+      document.getElementById('caseFormat').textContent = c.format;
+      document.getElementById('caseTitle').textContent = c.title;
+      document.getElementById('caseMeta').textContent = `진술인: ${c.sender}  |  모티브: ${c.motif}`;
+
+      setTool('red');
+      syncToolBar(caseId);
+      renderStatement(c);
+      updateMarkCounts(caseId);
+
+      const solved = state.solved[caseId];
+      if (solved) {
+        document.getElementById('verdictPanel').classList.add('hidden');
+        renderResult(c, solved);
+      } else {
+        document.getElementById('verdictPanel').classList.remove('hidden');
+        document.getElementById('resultPanel').classList.add('hidden');
+        document.getElementById('caseSolvedTag').classList.add('hidden');
+        resetVerdictButtons();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderStatement(c) {
+      const container = document.getElementById('statementContainer');
+      const marks = getCurrentMarks(c.id);
+      const isSolved = Boolean(state.solved[c.id]);
+
+      container.innerHTML = c.paragraphs.map((p, pIdx) => {
+        const speakerHtml = p.speaker
+          ? `<div class="font-sans text-xs font-bold text-stone-500 dark:text-zinc-400 mb-1">${p.speaker}</div>`
+          : '';
+        const sentencesHtml = p.sentences.map((s, sIdx) => {
+          const key = `${pIdx}-${sIdx}`;
+          const m = marks[key];
+          let cls = 'statement-sentence';
+          if (m === 'red') cls += ' mark-red';
+          if (m === 'green') cls += ' mark-green';
+          if (isSolved && s.clue) {
+            cls += s.clue.type === 'red' ? ' reveal-clue-red' : ' reveal-clue-green';
+          }
+          return `<span class="${cls}" data-key="${key}">${s.t}</span> `;
+        }).join('');
+
+        return `<div class="${p.speaker ? 'pl-3 border-l-2 border-stone-200 dark:border-zinc-700' : ''}">${speakerHtml}<p>${sentencesHtml}</p></div>`;
+      }).join('');
+
+      // 문장 클릭/터치 이벤트 연결
+      container.querySelectorAll('.statement-sentence').forEach(el => {
+        el.addEventListener('click', () => {
+          if (state.solved[c.id]) {
+            showToast('이미 판정이 완료된 사건입니다.');
+            return;
+          }
+          const key = el.dataset.key;
+          const mObj = getCurrentMarks(c.id);
+          if (activeTool === 'erase' || mObj[key] === activeTool) {
+            delete mObj[key];
+            el.classList.remove('mark-red', 'mark-green');
+          } else {
+            mObj[key] = activeTool;
+            el.classList.remove('mark-red', 'mark-green');
+            el.classList.add(activeTool === 'red' ? 'mark-red' : 'mark-green');
+          }
+          saveState();
+          updateMarkCounts(c.id);
+        });
+      });
+    }
+
+    function updateMarkCounts(caseId) {
+      const marks = getCurrentMarks(caseId);
+      let r = 0, g = 0;
+      Object.values(marks).forEach(v => {
+        if (v === 'red') r++;
+        if (v === 'green') g++;
+      });
+      document.getElementById('redCount').textContent = r;
+      document.getElementById('greenCount').textContent = g;
+    }
+
+    // ==================== 판정 선택 및 제출 ====================
+    function resetVerdictButtons() {
+      document.getElementById('btnGuilty').className = 'verdict-choice py-3.5 px-4 rounded-xl border-2 border-stone-200 dark:border-zinc-700 font-bold text-sm hover:border-red-400 dark:hover:border-red-500 transition-all flex items-center justify-center gap-2';
+      document.getElementById('btnInnocent').className = 'verdict-choice py-3.5 px-4 rounded-xl border-2 border-stone-200 dark:border-zinc-700 font-bold text-sm hover:border-emerald-400 dark:hover:border-emerald-500 transition-all flex items-center justify-center gap-2';
+      document.getElementById('submitVerdictBtn').disabled = true;
+    }
+
+    document.getElementById('btnGuilty').addEventListener('click', () => {
+      selectedVerdict = 'guilty';
+      resetVerdictButtons();
+      document.getElementById('btnGuilty').classList.add('border-red-500', 'bg-red-50', 'dark:bg-red-950/40', 'text-red-700', 'dark:text-red-300');
+      document.getElementById('submitVerdictBtn').disabled = false;
+    });
+
+    document.getElementById('btnInnocent').addEventListener('click', () => {
+      selectedVerdict = 'innocent';
+      resetVerdictButtons();
+      document.getElementById('btnInnocent').classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/40', 'text-emerald-700', 'dark:text-emerald-300');
+      document.getElementById('submitVerdictBtn').disabled = false;
+    });
+
+    document.getElementById('submitVerdictBtn').addEventListener('click', () => {
+      if (!currentCaseId || !selectedVerdict) return;
+      const c = CASES.find(x => x.id === currentCaseId);
+      const correct = selectedVerdict === c.actual;
+      const marksCopy = { ...(state.draftMarks[currentCaseId] || {}) };
+
+      state.solved[currentCaseId] = {
+        verdict: selectedVerdict,
+        correct,
+        marks: marksCopy
+      };
+      delete state.draftMarks[currentCaseId];
+      saveState();
+      updateScoreBadge();
+
+      document.getElementById('verdictPanel').classList.add('hidden');
+      syncToolBar(currentCaseId);
+      renderStatement(c); // 실제 단서 점선 테두리 표시
+      renderResult(c, state.solved[currentCaseId]);
+
+      document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    function renderResult(c, solved) {
+      const panel = document.getElementById('resultPanel');
+      panel.classList.remove('hidden');
+
+      const tag = document.getElementById('caseSolvedTag');
+      tag.classList.remove('hidden');
+      tag.textContent = solved.correct ? '판정 성공' : '판정 실패';
+      tag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full ' +
+        (solved.correct
+          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
+          : 'bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300');
+
+      const banner = document.getElementById('resultBanner');
+      const actualLabel = c.actual === 'guilty' ? '진범 (유죄 / 기만)' : '무고 (무죄 / 진실)';
+      banner.className = 'rounded-2xl p-5 border ' + (solved.correct
+        ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800/60'
+        : 'bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-800/60');
+      banner.innerHTML = `
+        <div class="text-xs font-bold ${solved.correct ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'} mb-1">
+          ${solved.correct ? '프로파일링 성공 — 정확한 판정입니다.' : '프로파일링 실패 — 진실은 달랐습니다.'}
+        </div>
+        <div class="text-lg font-bold tracking-tight">실제 정답: ${actualLabel}</div>
+        <p class="text-xs text-stone-600 dark:text-zinc-300 mt-1">본문에서 점선 테두리로 표시된 문장이 실제 분석 단서입니다.</p>
+      `;
+
+      // 내가 표시한 마킹 vs 실제 단서 통계
+      let totalClues = 0, hitClues = 0, falsePos = 0;
+      const clueItems = [];
+      c.paragraphs.forEach((p, pIdx) => {
+        p.sentences.forEach((s, sIdx) => {
+          const key = `${pIdx}-${sIdx}`;
+          const userMark = solved.marks[key];
+          if (s.clue) {
+            totalClues++;
+            const matched = userMark === s.clue.type;
+            if (matched) hitClues++;
+            clueItems.push({ text: s.t, clue: s.clue, userMark, matched });
+          } else if (userMark) {
+            falsePos++;
+          }
+        });
+      });
+
+      document.getElementById('markSummary').innerHTML = `
+        <div class="rounded-xl bg-stone-50 dark:bg-zinc-800/70 p-2.5">
+          <div class="text-[11px] text-stone-500 dark:text-zinc-400">핵심 단서 적중</div>
+          <div class="text-base font-bold mt-0.5 text-emerald-600 dark:text-emerald-400">${hitClues} / ${totalClues}</div>
+        </div>
+        <div class="rounded-xl bg-stone-50 dark:bg-zinc-800/70 p-2.5">
+          <div class="text-[11px] text-stone-500 dark:text-zinc-400">일반 문장 마킹</div>
+          <div class="text-base font-bold mt-0.5">${falsePos}건</div>
+        </div>
+        <div class="rounded-xl bg-stone-50 dark:bg-zinc-800/70 p-2.5">
+          <div class="text-[11px] text-stone-500 dark:text-zinc-400">최종 판정</div>
+          <div class="text-base font-bold mt-0.5 ${solved.correct ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}">${solved.correct ? 'O' : 'X'}</div>
+        </div>
+      `;
+
+      document.getElementById('clueList').innerHTML = clueItems.map(item => {
+        const isRed = item.clue.type === 'red';
+        const statusText = item.matched
+          ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">정확히 발견함</span>'
+          : (item.userMark
+              ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300">반대로 표시함</span>'
+              : '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-200 text-stone-600 dark:bg-zinc-800 dark:text-zinc-400">놓친 단서</span>');
+
+        return `
+          <div class="rounded-xl border border-stone-200 dark:border-zinc-800 p-3.5 bg-stone-50/70 dark:bg-zinc-950/50">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold ${isRed ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                ${isRed ? '● Red Flag' : '● Green Mark'} / ${item.clue.title}
+              </span>
+              ${statusText}
+            </div>
+            <blockquote class="font-serif text-xs sm:text-sm text-stone-700 dark:text-zinc-300 border-l-2 ${isRed ? 'border-red-400' : 'border-emerald-400'} pl-2.5 my-2">
+              "${item.text}"
+            </blockquote>
+            <p class="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed">${item.clue.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('caseAnalysis').textContent = c.analysis;
+    }
+
+    // 다시 보기 / 다음 사건
+    document.getElementById('retryCaseBtn').addEventListener('click', () => {
+      if (!currentCaseId) return;
+      delete state.solved[currentCaseId];
+      saveState();
+      updateScoreBadge();
+      openCase(currentCaseId);
+    });
+
+    document.getElementById('nextCaseBtn').addEventListener('click', () => {
+      const sameDiff = CASES.filter(c => c.diff === currentDiff);
+      const idx = sameDiff.findIndex(c => c.id === currentCaseId);
+      if (idx >= 0 && idx < sameDiff.length - 1) {
+        openCase(sameDiff[idx + 1].id);
+      } else {
+        showListView();
+      }
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    function openResetModal() {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    }
+    function closeResetModal() {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    }
+
+    document.getElementById('resetProgressBtn').addEventListener('click', openResetModal);
+    document.getElementById('resetCancelBtn').addEventListener('click', closeResetModal);
+    resetModal.addEventListener('click', (e) => {
+      if (e.target === resetModal) closeResetModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !resetModal.classList.contains('hidden')) closeResetModal();
+    });
+    document.getElementById('resetConfirmBtn').addEventListener('click', () => {
+      state = { solved: {}, draftMarks: {} };
+      saveState();
+      updateScoreBadge();
+      closeResetModal();
+      showListView();
+      showToast('모든 분석 기록이 초기화되었습니다.');
+    });
+
+    // 탭 이벤트 연결
+    document.querySelectorAll('.diff-tab').forEach(btn => {
+      btn.addEventListener('click', () => setDiffTab(btn.dataset.diff));
+    });
+
+    // 초기화
+    initTheme();
+    setDiffTab('medium');
+  </script>
+</body>
+</html>
