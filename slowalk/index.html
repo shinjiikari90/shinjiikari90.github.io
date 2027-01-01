@@ -190,11 +190,11 @@
                 <button type="button" id="routineBtn-45" data-routine-id="45" onclick="selectRoutine('45')" aria-pressed="false" class="routine-btn btn-press py-2 rounded-xl text-xs font-extrabold transition-all text-slate-400 hover:text-slate-200">45분</button>
             </div>
 
-            <!-- 천국의 계단 모드 전용 루틴 칩 (30분 인터벌 단일 루틴) -->
-            <div id="stairsRoutineChip" class="hidden p-1 rounded-2xl bg-slate-900/90 border border-slate-700/70">
-                <div class="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-xs font-extrabold text-amber-300">
-                    <span>🪜</span> <span>천국의 계단 30분 인터벌</span> <span class="text-[10px] font-bold text-slate-400">Lv.3~9 / 약 275 kcal</span>
-                </div>
+            <!-- 루틴 선택 세그먼트 (천국의 계단: 20분 / 30분 / 45분) -->
+            <div id="stairRoutineSelector" role="group" aria-label="천국의 계단 루틴 선택" class="hidden grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-700/70">
+                <button type="button" id="stairRoutineBtn-stair20" data-routine-id="stair20" onclick="selectRoutine('stair20')" aria-pressed="false" class="routine-btn btn-press py-2 rounded-xl text-xs font-extrabold transition-all text-slate-400 hover:text-slate-200">20분</button>
+                <button type="button" id="stairRoutineBtn-stair30" data-routine-id="stair30" onclick="selectRoutine('stair30')" aria-pressed="false" class="routine-btn btn-press py-2 rounded-xl text-xs font-extrabold transition-all text-slate-400 hover:text-slate-200">30분</button>
+                <button type="button" id="stairRoutineBtn-stair45" data-routine-id="stair45" onclick="selectRoutine('stair45')" aria-pressed="false" class="routine-btn btn-press py-2 rounded-xl text-xs font-extrabold transition-all text-slate-400 hover:text-slate-200">45분</button>
             </div>
 
             <!-- 과학적 근거 배너 (그거 아시나요?) -->
@@ -576,7 +576,8 @@
 
     <script>
         // ---- 루틴 정의 (ACSM 경사 보행 공식 기준, 74kg 기준 20분 173 / 30분 249 / 45분 366 kcal) ----
-        // stair30(천국의 계단)은 스텝밀 전용: kcal/sec = (0.0175 * MET * 체중kg) / 60 (74kg 기준 약 275 kcal)
+        // stair20/stair30/stair45(천국의 계단)는 스텝밀 전용: kcal/sec = (0.0175 * MET * 체중kg) / 60
+        // (74kg 기준 약 192 / 275 / 417 kcal)
         // color: #phaseGlow 배경, badge: #phaseBadge 클래스, toast: 전환 토스트 그라데이션
         // adviceIdx: 구 루틴 멘트 매핑 호환용(이제 멘트는 ROUTINE_ADVICE[currentRoutineId][구간 index]에서 읽음)
         const ROUTINES = {
@@ -612,6 +613,16 @@
                     { id: 6, name: "쿨다운", emoji: "🧘", duration: 5 * 60, incline: 2, speed: 4.0, adviceIdx: 5, tip: "고생하셨습니다. 호흡을 천천히 정리하며 마무리하세요.", color: "bg-indigo-500/20", badge: "bg-indigo-500/15 border-indigo-400/30 text-indigo-300", toast: "from-indigo-500 to-sky-500" }
                 ]
             },
+            'stair20': {
+                id: 'stair20', label: '천국의 계단 20분', mode: 'stairs',
+                phases: [
+                    { id: 1, name: "워밍업", emoji: "🪜", duration: 2 * 60, level: 3, pace: "35~40", met: 5.0, tip: "손잡이는 가볍게만 잡고 무게는 다리에 실으세요. Lv.3에서 2분 만에 리듬을 찾습니다.", color: "bg-sky-500/20", badge: "bg-sky-500/15 border-sky-400/30 text-sky-300", toast: "from-sky-500 to-cyan-500" },
+                    { id: 2, name: "리듬 예열", emoji: "🪜", duration: 3 * 60, level: 5, pace: "50~55", met: 6.5, tip: "발뒤꿈치로 계단을 밟아 밀어내세요. 3분 뒤에는 Lv.7 메인 버닝이 기다립니다.", color: "bg-amber-500/20", badge: "bg-amber-500/15 border-amber-400/30 text-amber-300", toast: "from-amber-500 to-orange-500" },
+                    { id: 3, name: "메인 버닝", emoji: "🔥", duration: 7 * 60, level: 7, pace: "65~70", met: 8.0, tip: "엉덩이와 허벅지로 계단을 밀어 올리세요. 7분 내내 65~70 spm을 지켜야 합니다.", color: "bg-orange-500/25", badge: "bg-orange-500/20 border-orange-400/40 text-orange-300", toast: "from-orange-500 to-rose-500" },
+                    { id: 4, name: "피크 버스트", emoji: "🥵", duration: 5 * 60, level: 9, pace: "85", met: 9.5, tip: "Lv.9, 5분입니다. 손잡이를 잡지 말고 팔을 리듬에 맞춰 가볍게 흔드세요.", color: "bg-rose-500/25", badge: "bg-rose-500/20 border-rose-400/40 text-rose-300", toast: "from-rose-500 to-red-500" },
+                    { id: 5, name: "쿨다운", emoji: "🧘", duration: 3 * 60, level: 3, pace: "35~40", met: 5.0, tip: "속도를 천천히 떨어뜨리며 호흡을 정리하세요. 20분 완주가 코앞입니다.", color: "bg-indigo-500/20", badge: "bg-indigo-500/15 border-indigo-400/30 text-indigo-300", toast: "from-indigo-500 to-sky-500" }
+                ]
+            },
             'stair30': {
                 id: 'stair30', label: '천국의 계단 30분', mode: 'stairs',
                 phases: [
@@ -623,14 +634,28 @@
                     { id: 6, name: "인터벌 피크 2", emoji: "🔥", duration: 5 * 60, level: 9, pace: "85", met: 9.5, tip: "최고 레벨입니다. 마지막 피크, 오늘의 지방을 끝까지 태워버리세요!", color: "bg-red-500/25", badge: "bg-red-500/20 border-red-400/40 text-red-300", toast: "from-red-500 to-orange-500" },
                     { id: 7, name: "쿨다운", emoji: "🧘", duration: 4 * 60, level: 3, pace: "35~40", met: 5.0, tip: "속도를 천천히 떨어뜨리며 호흡을 정리하세요. 엘리베이터는 금지입니다.", color: "bg-indigo-500/20", badge: "bg-indigo-500/15 border-indigo-400/30 text-indigo-300", toast: "from-indigo-500 to-sky-500" }
                 ]
+            },
+            'stair45': {
+                id: 'stair45', label: '천국의 계단 45분', mode: 'stairs',
+                phases: [
+                    { id: 1, name: "워밍업", emoji: "🪜", duration: 4 * 60, level: 3, pace: "35~40", met: 5.0, tip: "손잡이는 가볍게만 잡고 무게는 다리에 실으세요. 45분 롱런의 첫 4분입니다.", color: "bg-sky-500/20", badge: "bg-sky-500/15 border-sky-400/30 text-sky-300", toast: "from-sky-500 to-cyan-500" },
+                    { id: 2, name: "리듬 예열", emoji: "🪜", duration: 6 * 60, level: 5, pace: "50~55", met: 6.5, tip: "발뒤꿈치로 계단을 밟아 밀어내세요. 상체를 세우고 6분 동안 리듬을 만듭니다.", color: "bg-amber-500/20", badge: "bg-amber-500/15 border-amber-400/30 text-amber-300", toast: "from-amber-500 to-orange-500" },
+                    { id: 3, name: "메인 버닝 1", emoji: "🔥", duration: 11 * 60, level: 6, pace: "60", met: 7.3, tip: "엉덩이와 허벅지에 힘을 주고 60 spm을 일정하게 유지하세요. 가장 긴 11분입니다.", color: "bg-orange-500/25", badge: "bg-orange-500/20 border-orange-400/40 text-orange-300", toast: "from-orange-500 to-rose-500" },
+                    { id: 4, name: "인터벌 피크 1", emoji: "🥵", duration: 6 * 60, level: 8, pace: "75~80", met: 8.8, tip: "Lv.8, 75~80 spm. 숨이 차도 손잡이를 잡지 말고 팔을 리듬에 맞춰 흔드세요.", color: "bg-rose-500/25", badge: "bg-rose-500/20 border-rose-400/40 text-rose-300", toast: "from-rose-500 to-red-500" },
+                    { id: 5, name: "회복 구간", emoji: "🌬️", duration: 5 * 60, level: 4, pace: "45", met: 5.8, tip: "Lv.4로 낮추되 걸음은 멈추지 마세요. 호흡을 가다듬으며 다음 피크를 준비합니다.", color: "bg-emerald-500/20", badge: "bg-emerald-500/15 border-emerald-400/30 text-emerald-300", toast: "from-emerald-500 to-teal-500" },
+                    { id: 6, name: "인터벌 피크 2", emoji: "🔥", duration: 8 * 60, level: 9, pace: "85", met: 9.5, tip: "Lv.9, 85 spm로 8분입니다. 오늘의 마지막 피크, 지방을 끝까지 태워버리세요.", color: "bg-red-500/25", badge: "bg-red-500/20 border-red-400/40 text-red-300", toast: "from-red-500 to-orange-500" },
+                    { id: 7, name: "쿨다운", emoji: "🧘", duration: 5 * 60, level: 3, pace: "35~40", met: 5.0, tip: "속도를 천천히 떨어뜨리며 호흡을 정리하세요. 45분 완주가 눈앞입니다.", color: "bg-indigo-500/20", badge: "bg-indigo-500/15 border-indigo-400/30 text-indigo-300", toast: "from-indigo-500 to-sky-500" }
+                ]
             }
         };
 
         const DEFAULT_ROUTINE_ID = '45';
         const ROUTINE_STORAGE_KEY = 'slowalk_routine_id';
-        const STAIR_ROUTINE_ID = 'stair30';
         const WALK_ROUTINE_IDS = ['20', '30', '45'];
+        const STAIR_ROUTINE_IDS = ['stair20', 'stair30', 'stair45'];
+        const DEFAULT_STAIR_ROUTINE_ID = 'stair30';
         const LAST_WALK_STORAGE_KEY = 'slowalk_last_walk_routine_id';
+        const LAST_STAIR_STORAGE_KEY = 'slowalk_last_stair_routine_id';
 
         // 루틴별 총 시간(초/ms) 미리 계산
         Object.keys(ROUTINES).forEach(id => {
@@ -663,7 +688,19 @@
         }
         let lastWalkingRoutineId = loadInitialWalkingRoutineId();
 
-        function isStairRoutineId(id) { return id === STAIR_ROUTINE_ID; }
+        function loadInitialStairRoutineId() {
+            try {
+                const raw = localStorage.getItem(LAST_STAIR_STORAGE_KEY);
+                if (raw && STAIR_ROUTINE_IDS.indexOf(raw) !== -1) return raw;
+            } catch (e) {
+                console.warn('마지막 천국의 계단 루틴을 읽지 못했습니다.', e);
+            }
+            if (STAIR_ROUTINE_IDS.indexOf(currentRoutineId) !== -1) return currentRoutineId;
+            return DEFAULT_STAIR_ROUTINE_ID;
+        }
+        let lastStairRoutineId = loadInitialStairRoutineId();
+
+        function isStairRoutineId(id) { return STAIR_ROUTINE_IDS.indexOf(id) !== -1; }
         function isStairPhase(phase) { return !!(phase && typeof phase.met === 'number'); }
         function isStairsMode() { return isStairRoutineId(currentRoutineId); }
         // 구간 목표 문자열: 슬로우워킹은 경사/속도, 천국의 계단은 레벨/페이스(spm)
@@ -933,6 +970,43 @@
                 ]
             ],
             '45': PHASE_ADVICE,
+            'stair20': [
+                [   // 1구간 워밍업 (2분, Lv.3, 약 35~40 spm)
+                    "천국의 계단 20분 압축 버전입니다. 2분 워밍업부터 대충하면 7분 뒤 Lv.7에서 허벅지가 먼저 삐집니다.",
+                    "Lv.3, 35~40 spm. 20분 루틴에서 웃으면서 밟을 수 있는 건 이 2분이 마지막입니다. 지금 웃어두세요.",
+                    "손잡이에 매달리면 계단이 아니라 그네입니다. 2분 뒤 Lv.5가 기다리니 지금부터 손 떼세요.",
+                    "계기판 칼로리는 약 20% 부풀린 광고판입니다. 숫자 믿지 말고 발뒤꿈치로 제대로 밟으세요.",
+                    "2분은 숏폼 한 개도 안 걸리는 시간입니다. 그런데 벌써 다리가 예열을 시작했습니다."
+                ],
+                [   // 2구간 리듬 예열 (3분, Lv.5, 약 50~55 spm)
+                    "Lv.5, 50~55 spm. 20분 루틴은 인심이 없습니다. 예열부터 숨이 차는 게 정상입니다.",
+                    "발끝으로 톡톡 밟지 말고 발뒤꿈치로 계단을 밀어내세요. 3분 뒤 Lv.7이 문을 엽니다.",
+                    "상체까지 흔들면 리듬이 깨집니다. 시선은 정면, 배는 당기고, 팔은 가볍게.",
+                    "3분 예열을 대충 넘기면 7분짜리 메인 버닝에서 바로 탈탈 털립니다.",
+                    "Lv.7이 곧 시작됩니다. 지금 페이스를 맞춰두면 메인 버닝이 덜 무서워집니다."
+                ],
+                [   // 3구간 메인 버닝 (7분, Lv.7, 약 65~70 spm)
+                    "메인 버닝입니다. Lv.7, 7분. 20분 루틴에서 지방을 태우는 진짜 승부는 지금부터입니다.",
+                    "Lv.7, 65~70 spm. 엉덩이와 허벅지로 계단을 밀어 올리세요. 무릎이 아니라 엉덩이가 엔진입니다.",
+                    "7분 내내 페이스를 유지해야 합니다. 속도가 흐트러지면 땀도 같이 흐트러집니다.",
+                    "숨이 차도 손잡이를 잡지 마세요. 기대는 순간 칼로리도 같이 기대서 도망갑니다.",
+                    "7분이 길죠? 이 7분을 버티면 몸은 이미 '오늘 뭐 좀 했네'라고 인정하기 시작합니다."
+                ],
+                [   // 4구간 피크 버스트 (5분, Lv.9, 약 85 spm)
+                    "피크 버스트입니다. Lv.9, 85 spm. 오늘의 하이라이트이자 최고 난이도가 지금 시작됐습니다.",
+                    "Lv.9 5분이라고 도망치지 마세요. 1분만 더 버티다 보면 어느새 끝나 있습니다.",
+                    "숨이 턱끝까지 차고 허벅지가 타는 느낌, 그게 오늘 가장 비싼 땀방울입니다.",
+                    "손잡이에 매달려 끌려 올라가면 칼로리도 같이 끌려 나갑니다. 손은 가볍게, 무게는 다리에.",
+                    "5분만 버티면 쿨다운 3분입니다. 여기서 꺾이면 앞의 12분이 전부 물거품입니다."
+                ],
+                [   // 5구간 쿨다운 (3분, Lv.3, 약 35~40 spm)
+                    "쿨다운입니다. Lv.3, 35~40 spm. 여기까지 밟은 당신, 사실상 다 했습니다.",
+                    "쿨다운이라고 엘리베이터 타고 내려오지 마세요. 마지막 3분까지 직접 밟아야 합니다.",
+                    "속도를 천천히 떨어뜨리며 호흡을 정리하세요. 심박수를 내려주는 것도 운동의 일부입니다.",
+                    "3분 남았습니다. 20분 전 천국 문을 잡고 있던 당신과 지금의 당신은 다릅니다.",
+                    "천국의 계단 20분 완주가 눈앞입니다. 짧고 굵게 끝냈으니 오늘은 당당하게 물 한 잔 드세요."
+                ]
+            ],
             'stair30': [
                 [   // 1구간 워밍업 (3분, Lv.3, 약 35~40 spm)
                     "천국의 계단에 올라왔으면 천국 문부터 잡지 마세요. 손잡이는 장식이고, 다리가 엔진입니다.",
@@ -982,6 +1056,57 @@
                     "속도를 천천히 떨어뜨리며 호흡을 정리하세요. 심박수를 내려주는 것도 운동의 일부입니다.",
                     "4분 남았습니다. 30분 전 천국 문을 잡고 있던 당신과 지금의 당신은 다릅니다.",
                     "천국의 계단 30분 완주가 눈앞입니다. 내일은 Lv.9가 조금 더 가벼워져 있을 겁니다. 아마도요."
+                ]
+            ],
+            'stair45': [
+                [   // 1구간 워밍업 (4분, Lv.3, 약 35~40 spm)
+                    "천국의 계단 45분 롱런입니다. 4분 워밍업부터 손잡이를 잡으면 41분을 한 손으로 버텨야 합니다.",
+                    "Lv.3, 35~40 spm. 45분 루틴에서 웃으면서 밟을 수 있는 마지막 4분입니다. 지금 웃어두세요.",
+                    "계기판 칼로리는 약 20% 부풀려 놓은 광고판입니다. 숫자 믿지 말고 발뒤꿈치로 제대로 밟으세요.",
+                    "손잡이에 매달리면 계단이 아니라 그네를 타는 겁니다. 지금부터 손잡이는 인연을 끊으세요.",
+                    "4분이 짧다고요? 이 4분을 대충 밟으면 6분 뒤 Lv.5에서 허벅지가 먼저 항의합니다."
+                ],
+                [   // 2구간 리듬 예열 (6분, Lv.5, 약 50~55 spm)
+                    "Lv.5, 50~55 spm. 슬슬 숨이 차기 시작하죠? 45분은 지금부터가 진짜입니다.",
+                    "발끝으로 톡톡 밟지 말고 발뒤꿈치로 계단을 밟아 밀어내세요. 종아리 대신 허벅지가 일하게.",
+                    "상체까지 흔들면 리듬이 깨집니다. 시선은 정면, 배는 당기고, 팔은 가볍게.",
+                    "6분 예열인데 벌써 손잡이 생각나죠? 그 생각이 바로 지방이 굳건히 버티라는 신호입니다.",
+                    "Lv.6, 11분짜리 메인 버닝이 곧 문을 엽니다. 지금 페이스를 맞춰두세요."
+                ],
+                [   // 3구간 메인 버닝 1 (11분, Lv.6, 약 60 spm)
+                    "메인 버닝 1입니다. Lv.6, 11분. 45분 루틴에서 가장 긴 11분이 지금 시작됐습니다.",
+                    "Lv.6, 60 spm. 엉덩이와 허벅지에 힘을 주고 일정한 페이스를 유지하세요. 펌핑 들어갑니다.",
+                    "11분 내내 60 spm입니다. 속도가 흐트러지면 땀도 같이 흐트러집니다.",
+                    "숨이 차기 시작해도 발은 멈추지 마세요. 지금 버티는 11분이 뒤의 두 번의 피크를 만듭니다.",
+                    "11분이 길죠? 근데 45분 롱런은 지구력 싸움입니다. 여기서 무너지면 뒤가 더 무섭습니다."
+                ],
+                [   // 4구간 인터벌 피크 1 (6분, Lv.8, 약 75~80 spm)
+                    "인터벌 피크 1입니다. Lv.8, 75~80 spm. 숨이 턱끝까지 차도 여기서 꺾이지 마세요.",
+                    "손잡이에 매달려 끌려 올라가면 칼로리도 같이 끌려 나갑니다. 손은 가볍게만, 무게는 다리에.",
+                    "6분은 짧고 Lv.8은 길다? 그 균형이 45분의 땀을 결정합니다. 한 발만 더, 또 한 발.",
+                    "허벅지가 불타는 느낌이 들면 정상입니다. 그 불길이 태우는 건 바로 옆구리입니다.",
+                    "피크 1을 버티면 회복 구간이 기다립니다. 포기하면 회복이 아니라 후회가 기다립니다."
+                ],
+                [   // 5구간 회복 구간 (5분, Lv.4, 약 45 spm)
+                    "회복 구간입니다. Lv.4, 45 spm. 숨을 돌리되 손잡이에 기대면 회복이 아니라 휴식이 됩니다.",
+                    "5분 동안 호흡을 가다듬되 걸임은 멈추지 마세요. 서 있으면 회복이 아니라 포기입니다.",
+                    "다리가 후들거리죠? 그게 Lv.8을 버텨냈다는 훈장입니다. 이제 진짜 피크가 옵니다.",
+                    "Lv.4, 45 spm. 천천히 밟으면서 다가올 Lv.9를 머릿속으로 미리 예열하세요.",
+                    "5분은 금방 갑니다. 물 한 모금 생각만 하고 호흡을 정리하세요. 다음이 오늘의 하이라이트입니다."
+                ],
+                [   // 6구간 인터벌 피크 2 (8분, Lv.9, 약 85 spm)
+                    "인터벌 피크 2, Lv.9, 85 spm입니다. 45분 롱런의 마지막 관문이 8분짜리로 기다리고 있었습니다.",
+                    "최고 레벨이라고 도망치지 마세요. Lv.9도 1분만 더 버티다 보면 어느새 끝나 있습니다.",
+                    "8분은 45분 중 가장 긴 8분입니다. 여기서 꺾이면 앞의 32분이 전부 아깝습니다.",
+                    "엉덩이와 허벅지 펌핑을 유지하세요. Lv.9에서 8분을 온전히 밟으면 몸이 달라집니다.",
+                    "마지막 1분은 정신력 싸움입니다. '1분만 더'를 몇 번 외우면 쿨다운이 보입니다."
+                ],
+                [   // 7구간 쿨다운 (5분, Lv.3, 약 35~40 spm)
+                    "쿨다운입니다. Lv.3, 35~40 spm. 45분을 올라온 당신, 이제 진짜 다 했습니다.",
+                    "쿨다운이라고 엘리베이터 타고 내려오지 마세요. 마지막 5분까지 직접 밟아야 합니다.",
+                    "속도를 천천히 떨어뜨리며 호흡을 정리하세요. 심박수를 내려주는 것도 운동의 일부입니다.",
+                    "5분 남았습니다. 45분 전 천국 문을 잡고 있던 당신과 지금의 당신은 완전히 다릅니다.",
+                    "천국의 계단 45분 완주가 눈앞입니다. 내일은 Lv.9가 조금 더 가벼워져 있을 겁니다. 아마도요."
                 ]
             ]
         };
@@ -1428,20 +1553,22 @@
             });
         }
 
-        // ---- 루틴 선택 (슬로우워킹 20분 / 30분 / 45분, 천국의 계단 30분 인터벌) ----
-        function renderRoutineSelector() {
-            const wrap = document.getElementById('routineSelector');
+        // ---- 루틴 선택 (슬로우워킹 20분 / 30분 / 45분, 천국의 계단 20분 / 30분 / 45분) ----
+        function styleRoutineButtons(wrapId, activeClass) {
+            const wrap = document.getElementById(wrapId);
             if (!wrap) return;
             const buttons = wrap.querySelectorAll('[data-routine-id]');
             for (let i = 0; i < buttons.length; i++) {
                 const btn = buttons[i];
                 const on = btn.getAttribute('data-routine-id') === currentRoutineId;
                 btn.className = 'routine-btn btn-press py-2 rounded-xl text-xs font-extrabold transition-all ' +
-                    (on
-                        ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md shadow-cyan-500/20'
-                        : 'text-slate-400 hover:text-slate-200');
+                    (on ? activeClass : 'text-slate-400 hover:text-slate-200');
                 btn.setAttribute('aria-pressed', on ? 'true' : 'false');
             }
+        }
+        function renderRoutineSelector() {
+            styleRoutineButtons('routineSelector', 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md shadow-cyan-500/20');
+            styleRoutineButtons('stairRoutineSelector', 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-amber-500/20');
             const routine = getCurrentRoutine();
             document.title = isStairRoutineId(routine.id)
                 ? `슬로웤 (slowalk) - ${routine.label}`
@@ -1451,7 +1578,7 @@
             renderScienceBanner();
         }
 
-        // 상단 모드 세그먼트 (🚶 슬로우워킹 / 🪜 천국의 계단) + 하위 루틴 선택기/칩 표시 전환
+        // 상단 모드 세그먼트 (🚶 슬로우워킹 / 🪜 천국의 계단) + 하위 루틴 선택기 표시 전환
         function renderModeSelector() {
             const stairs = isStairsMode();
             const walkBtn = document.getElementById('modeBtn-walking');
@@ -1472,13 +1599,13 @@
             }
             const routineSel = document.getElementById('routineSelector');
             if (routineSel) {
-                if (stairs) routineSel.classList.add('hidden');
-                else routineSel.classList.remove('hidden');
+                if (stairs) { routineSel.classList.add('hidden'); routineSel.classList.remove('grid'); }
+                else { routineSel.classList.remove('hidden'); routineSel.classList.add('grid'); }
             }
-            const chip = document.getElementById('stairsRoutineChip');
-            if (chip) {
-                if (stairs) { chip.classList.remove('hidden'); chip.classList.add('flex'); }
-                else { chip.classList.add('hidden'); chip.classList.remove('flex'); }
+            const stairSel = document.getElementById('stairRoutineSelector');
+            if (stairSel) {
+                if (stairs) { stairSel.classList.remove('hidden'); stairSel.classList.add('grid'); }
+                else { stairSel.classList.add('hidden'); stairSel.classList.remove('grid'); }
             }
         }
 
@@ -1548,6 +1675,10 @@
                 lastWalkingRoutineId = routine.id;
                 try { localStorage.setItem(LAST_WALK_STORAGE_KEY, routine.id); } catch (e) { console.warn('마지막 슬로우워킹 루틴 저장 실패:', e); }
             }
+            if (STAIR_ROUTINE_IDS.indexOf(routine.id) !== -1) {
+                lastStairRoutineId = routine.id;
+                try { localStorage.setItem(LAST_STAIR_STORAGE_KEY, routine.id); } catch (e) { console.warn('마지막 천국의 계단 루틴 저장 실패:', e); }
+            }
             // 🔔 루틴 전환 → 남은 예약 알림 취소
             markPushSessionActive(false);
             if (pushState === 'on' && pushSubscription) cancelPushSchedule();
@@ -1568,9 +1699,9 @@
             applyRoutine(id);
         }
 
-        // 상단 모드 전환: 스텝밀(천국의 계단)은 stair30, 슬로우워킹은 마지막으로 쓰던 루틴으로 (진행 중이면 기존 확인 모달)
+        // 상단 모드 전환: 스텝밀(천국의 계단)은 마지막으로 쓰던 계단 루틴, 슬로우워킹은 마지막으로 쓰던 루틴으로 (진행 중이면 기존 확인 모달)
         function selectMode(mode) {
-            const targetId = (mode === 'stairs') ? STAIR_ROUTINE_ID : lastWalkingRoutineId;
+            const targetId = (mode === 'stairs') ? lastStairRoutineId : lastWalkingRoutineId;
             if (targetId === currentRoutineId) return;
             selectRoutine(targetId);
         }
@@ -1909,7 +2040,7 @@
             }
 
             listEl.innerHTML = workoutHistory.map((r, idx) => {
-                const isStairRecord = r.routineId === STAIR_ROUTINE_ID;
+                const isStairRecord = isStairRoutineId(r.routineId);
                 const activityWord = isStairRecord ? '계단' : '걷기';
                 const routineTag = r.routineLabel
                     ? ` <span class="ml-1 text-[10px] font-bold text-cyan-300/80">${r.routineLabel}</span>`
